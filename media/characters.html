@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FCF5EA">
+<title>شخصيات بستان</title>
+<style>
+  :root{
+    color-scheme:light;
+    --cream:#FCF5EA;
+    --ink:#3F3327;
+    --line:rgba(63,51,39,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--cream);color:var(--ink)}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .page{max-width:640px;margin:0 auto;background:var(--cream)}
+  header{padding:calc(26px + env(safe-area-inset-top)) 20px 6px;text-align:center}
+  .kicker{font-size:12px;letter-spacing:.18em;opacity:.5;margin:0}
+  .title{font-size:17px;font-weight:600;margin:6px 0 0;opacity:.85}
+  .ch{padding:0 0 6px}
+  .ch + .ch{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+  .name{
+    font-size:19px;font-weight:700;line-height:1;margin:0;
+    padding:22px 20px 10px;text-align:center;letter-spacing:.01em;
+  }
+  .name span{display:inline-block;position:relative}
+  .name span::after{
+    content:"";position:absolute;right:0;left:0;bottom:-7px;height:3px;border-radius:3px;
+    background:var(--accent,#C9A227);opacity:.55;
+  }
+  .ch img{display:block;width:100%;height:auto;border:0}
+  footer{padding:24px 20px calc(34px + env(safe-area-inset-bottom));text-align:center;font-size:12px;opacity:.45}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="kicker">بستان</p>
+    <h1 class="title">شخصيات الحلقة الأولى</h1>
+  </header>
+
+  <section class="ch" style="--accent:#7FA86A">
+    <h2 class="name"><span>رنا</span></h2>
+    <img src="chars/rana.webp" alt="رنا — أربع حركات" width="1080" height="1560" fetchpriority="high" decoding="async">
+  </section>
+
+  <section class="ch" style="--accent:#E3B24A">
+    <h2 class="name"><span>آدم</span></h2>
+    <img src="chars/adam.webp" alt="آدم — أربع حركات" width="1080" height="1560" loading="lazy" decoding="async">
+  </section>
+
+  <section class="ch" style="--accent:#C9704F">
+    <h2 class="name"><span>سلمى</span></h2>
+    <img src="chars/salma.webp" alt="سلمى — أربع حركات" width="1080" height="1560" loading="lazy" decoding="async">
+  </section>
+
+  <section class="ch" style="--accent:#4F7A56">
+    <h2 class="name"><span>بابا</span></h2>
+    <img src="chars/baba.webp" alt="بابا — أربع حركات" width="1080" height="1560" loading="lazy" decoding="async">
+  </section>
+
+  <section class="ch" style="--accent:#E0B33C">
+    <h2 class="name"><span>زقزوق</span></h2>
+    <img src="chars/zqzq.webp" alt="زقزوق — أربع حركات" width="1080" height="1560" loading="lazy" decoding="async">
+  </section>
+
+  <footer>بستان · الحلقة الأولى: ليه السما زرقا؟</footer>
+</div>
+</body>
+</html>

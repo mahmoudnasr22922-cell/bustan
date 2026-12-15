@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v14';
+const CACHE = 'bustan-v15';
 const ASSETS = [
   "./assets/art/bird-wave.webp",
   "./assets/art/bird-think.webp",
@@ -73,6 +73,12 @@ const ASSETS = [
   "./assets/cinema.js",
   "./assets/story.js",
   "./index.html",
+  "./media/characters.html",
+  "./media/chars/rana.webp",
+  "./media/chars/adam.webp",
+  "./media/chars/salma.webp",
+  "./media/chars/baba.webp",
+  "./media/chars/zqzq.webp",
   "./manifest.webmanifest"
 ];
 
