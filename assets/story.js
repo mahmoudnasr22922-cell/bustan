@@ -36,7 +36,8 @@
       </div>
       <div class="story-bar">
         <button class="story-ctl" data-act="toggle"><span data-ico>${I('play')}</span><span data-lbl>شغّل الحلقة</span></button>
-        <button class="story-ctl ghost" data-act="stop"><span>${I('stop')}</span><span>إيقاف</span></button>
+        <button class="story-ctl ghost" data-act="film"><span>${I('film')}</span><span>فيديو</span></button>
+        <button class="story-ctl ghost" data-act="stop" aria-label="إيقاف"><span>${I('stop')}</span></button>
       </div>`;
     document.body.appendChild(node);
     document.querySelectorAll('.nav').forEach((n) => n.style.display = 'none');
@@ -180,6 +181,22 @@
       toggleLbl.textContent = 'شغّل الحلقة';
     }
 
+    function openFilm() {
+      if (!ep.film) return;
+      audio.pause(); clearFallback(); setPlaying(false);
+      const w = document.createElement('div');
+      w.className = 'film-wrap';
+      w.innerHTML = `<video class="film-vid" src="${ep.film}" controls playsinline preload="metadata"
+          poster="assets/art/scene-${(scenes[0] || {}).id || 'sky-1'}.webp"></video>
+        <button class="film-x" aria-label="قفل">${I('back')}</button>`;
+      node.appendChild(w);
+      const v = w.querySelector('video');
+      const p = v.play(); if (p && p.catch) p.catch(() => {});
+      const shut = () => { try { v.pause(); } catch (e) {} w.remove(); };
+      w.querySelector('.film-x').onclick = (e) => { e.stopPropagation(); shut(); };
+      w.addEventListener('click', (e) => { if (e.target === w) shut(); });
+    }
+
     function close() {
       clearFallback();
       try { audio.pause(); } catch (e) {}
@@ -190,6 +207,7 @@
 
     bigBtn.onclick = (e) => { e.stopPropagation(); if (done) restart(); else toggle(); };
     toggleBtn.onclick = (e) => { e.stopPropagation(); toggle(); };
+    node.querySelector('[data-act="film"]').onclick = (e) => { e.stopPropagation(); openFilm(); };
     node.querySelector('[data-act="stop"]').onclick = (e) => { e.stopPropagation(); stop(); };
     node.querySelector('[data-act="close"]').onclick = (e) => { e.stopPropagation(); close(); };
     node.querySelector('.story-stage').addEventListener('click', (e) => {

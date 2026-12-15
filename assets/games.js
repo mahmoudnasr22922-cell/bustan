@@ -257,6 +257,7 @@
       chev: '<path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
       pause: '<rect x="7" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/>',
       stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.6" fill="currentColor"/>',
+      film: '<rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 5 v14 M16 5 v14 M3 9.5 h5 M3 14.5 h5 M16 9.5 h5 M16 14.5 h5" stroke="currentColor" stroke-width="1.7" fill="none"/>',
     };
     return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${paths[name] || ''}</svg>`;
   }

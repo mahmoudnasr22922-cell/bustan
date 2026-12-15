@@ -523,3 +523,14 @@ a{color:inherit}
   .nav button.tap .tab-ico,.story-img{animation:none !important}
   .bird-live .bird-blink{display:none}
 }
+
+/* فيديو الحلقة كامل */
+.film-wrap{position:fixed;inset:0;z-index:80;background:#070C0A;display:grid;place-items:center;animation:storyFade .3s ease-out both}
+.film-vid{width:100%;height:100%;object-fit:contain;background:#000}
+.film-x{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;width:42px;height:42px;border-radius:50%;
+  background:rgba(255,253,248,.92);display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.film-x svg{width:22px;height:22px}
+.story-ctl{white-space:nowrap}
+.story-bar{gap:8px}
+.story-ctl[data-act="film"]{font-size:.9rem;padding-inline:12px}
+.story-ctl[data-act="stop"]{flex:0 0 auto;padding-inline:14px}

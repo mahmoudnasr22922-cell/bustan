@@ -145,6 +145,7 @@
       about: 'سؤال النهاردة، وتجربة تعملها في البيت بكوباية ماية وكشاف.',
       badge: { id: 'sky', name: 'شارة عالم السما' },
       cover: 'plate-sky.webp',
+      film: 'media/ep1-film.mp4',
       story: [
         { id: 'sky-1', dur: 7.1, fallback: 'plate-sky.webp', pos: '8% 46%', audio: 'ep-sky-1.mp3',
           line: 'بصّ لفوق شوية. شايف السما؟ زرقا، صح؟ طب ليه زرقا؟' },
