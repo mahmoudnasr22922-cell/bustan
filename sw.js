@@ -1,5 +1,27 @@
-const CACHE = 'bustan-v4';
+const CACHE = 'bustan-v9';
 const ASSETS = [
+  "./assets/art/bird-wave.webp",
+  "./assets/art/bird-think.webp",
+  "./assets/art/bird-point.webp",
+  "./assets/art/bird-sleep.webp",
+  "./assets/art/plate-garden.webp",
+  "./assets/art/plate-garden-lawn.webp",
+  "./assets/art/plate-sky.webp",
+  "./assets/art/plate-sunset.webp",
+  "./assets/art/plate-experiment.webp",
+  "./assets/art/plate-bedroom.webp",
+  "./assets/art/icon-home.webp",
+  "./assets/art/icon-play.webp",
+  "./assets/art/icon-stories.webp",
+  "./assets/art/icon-garden.webp",
+  "./assets/art/icon-parent.webp",
+  "./assets/art/icon-skill-letters.webp",
+  "./assets/art/icon-skill-numbers.webp",
+  "./assets/art/icon-skill-colors.webp",
+  "./assets/art/icon-skill-shapes.webp",
+  "./assets/art/icon-skill-patterns.webp",
+  "./assets/art/icon-skill-memory.webp",
+
   "./app.html",
   "./assets/app.css",
   "./assets/art.js",

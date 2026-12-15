@@ -176,7 +176,7 @@
     const skill = round.skill;
     const view = document.getElementById('view');
     view.innerHTML = `<div class="play"><div class="result card pad">
-      <div style="width:110px;height:110px;margin:0 auto">${A.bird()}</div>
+      <div style="width:110px;height:110px;margin:0 auto">${A.birdImg('wave')}</div>
       <h2 style="font-size:1.5rem">${round.correct >= 4 ? 'شغل جميل!' : 'خلّصنا المحطة'}</h2>
       <p style="color:var(--muted)">عرفت ${ar(round.correct)} من ${ar(round.total)}</p>
       <div class="stars">${Array.from({ length: 3 }, (_, i) => `<span class="${i < stars ? '' : 'off'}">${A.star('#F5B93B')}</span>`).join('')}</div>
@@ -230,7 +230,7 @@
       const stars = moves <= pairs + 1 ? 3 : moves <= pairs * 2 ? 2 : 1;
       Store.recordRound('memory', pairs, pairs, stars, 30);
       view.innerHTML = `<div class="play"><div class="result card pad">
-        <div style="width:110px;height:110px;margin:0 auto">${A.bird()}</div>
+        <div style="width:110px;height:110px;margin:0 auto">${A.birdImg('think')}</div>
         <h2 style="font-size:1.5rem">ذاكرتك حديد!</h2>
         <p style="color:var(--muted)">خلصت الـ${ar(pairs)} أزواج في ${ar(moves)} محاولة</p>
         <div class="stars">${Array.from({ length: 3 }, (_, i) => `<span class="${i < stars ? '' : 'off'}">${A.star('#F5B93B')}</span>`).join('')}</div>

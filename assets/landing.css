@@ -167,3 +167,25 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   .h-leaf{display:none}
   .kicker{position:relative;z-index:2;max-width:100%}
 }
+
+/* ===== لوحة المشهد في أول شاشة ===== */
+.h-plate{display:none;position:absolute;right:1%;top:54px;width:47%;max-width:560px;height:440px;border-radius:40px;overflow:hidden;
+  transform:rotate(-2.2deg);opacity:.96;
+  -webkit-mask-image:linear-gradient(180deg,#000 74%,rgba(0,0,0,0));mask-image:linear-gradient(180deg,#000 74%,rgba(0,0,0,0))}
+.h-plate img{width:100%;height:100%;object-fit:cover;display:block;animation:plateDrift 14s ease-in-out infinite alternate}
+@keyframes plateDrift{from{transform:scale(1.02)}to{transform:scale(1.08) translateX(-6px)}}
+.h-bird img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 16px rgba(31,58,42,.18))}
+/* شريط المشهد في أول شاشة الموبايل */
+.hero-band{display:none}
+@media(max-width:900px){
+  .hero{padding-top:0}
+  .hero-band{display:block;position:relative;z-index:1;height:176px;margin:0 0 18px;overflow:hidden;border-radius:0 0 28px 28px}
+  .hero-band img{width:100%;height:100%;object-fit:cover;object-position:18% 42%;display:block}
+  .hero-band:after{content:'';position:absolute;inset:auto 0 0 0;height:52px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,243,220,0),rgba(255,243,220,.72) 66%,#FFF3DC)}
+  .h-plate{display:none}
+  .h-sun{display:none}
+  .h-glow{opacity:.55;top:-120px;left:-140px}
+  .h-bird{display:block;left:16px;top:84px;width:74px;height:74px}
+  .h-leaf.l1{top:210px}.h-leaf.l2{top:120px}.h-leaf.l3{bottom:60px}
+}

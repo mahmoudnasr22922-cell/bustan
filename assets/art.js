@@ -114,3 +114,20 @@
 
   global.ART = ART;
 })(window);
+
+/* ===== صور فنية (WebP) — تُبدَّل بالاسم، مش بالكود ===== */
+(function (global) {
+  const A = global.ART;
+  const IMG = (file, cls) => `<img class="art-img ${cls || ''}" src="assets/art/${file}" alt="" loading="lazy" decoding="async">`;
+  A.img = IMG;
+  A.birdImg = (pose, cls) => IMG(`bird-${pose}.webp`, `bird-img ${cls || ''}`);
+  A.plateImg = (name, cls) => IMG(`plate-${name}.webp`, `plate-img ${cls || ''}`);
+  A.PLATE = (name) => `assets/art/plate-${name}.webp`;
+})(window);
+
+/* فتحة أيقونة: بتحمّل الملف، ولو لسه مش موجود بترجع للرسم القديم */
+(function (global) {
+  const A = global.ART;
+  A.ico = (name, fallback) => `<span class="ico-slot"><img class="ico-img" src="assets/art/icon-${name}.webp" alt="" loading="lazy" decoding="async" onerror="ART.icoFail(this)">${fallback || ''}</span>`;
+  A.icoFail = (img) => { const s = img.closest ? img.closest('.ico-slot') : null; if (s) s.classList.add('fallback'); img.remove(); };
+})(window);

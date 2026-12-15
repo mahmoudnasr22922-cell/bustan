@@ -9,13 +9,13 @@
   const PLANT_ART = (skill, scale) => {
     const a = { letters: A.flower(skill.color), numbers: A.leaf(skill.color), colors: A.butterfly(),
       shapes: A.star(skill.color), patterns: A.drop(), memory: A.heart(skill.color) }[skill.id];
-    return `<span style="display:block;width:${scale}px;height:${scale}px">${a}</span>`;
+    return `<span style="display:block;width:${scale}px;height:${scale}px">${A.ico('skill-' + skill.id, a)}</span>`;
   };
 
   /* ================= الترحيب ================= */
   function welcome() {
     const html = `<div class="welcome">
-      <div class="art">${A.bird()}</div>
+      <div class="art">${A.birdImg('wave')}</div>
       <h1>أهلاً في بستان</h1>
       <p style="color:var(--muted)">حاجة صغيرة نتعلّم فيها ونلعب، بوقت إنت اللي تحدده.</p>
       <div class="card pad" style="margin-top:18px;text-align:right">
@@ -57,7 +57,7 @@
     view().innerHTML = `
       <div class="topbar">
         <div class="hello">أهلاً يا ${esc(c.name)}<small>${left > 60 ? `فاضلك ${ar(Math.round(left / 60))} دقيقة في البستان` : 'الوقت خلص تقريبًا'}</small></div>
-        <div class="avatar-bird">${A.bird()}</div>
+        <div class="avatar-bird">${A.birdImg('wave')}</div>
       </div>
 
       <button class="mission" data-act="mission" style="width:100%;text-align:right;border:0">
@@ -65,16 +65,15 @@
         <h3>${esc(next.title)}</h3>
         <p>${esc(next.sub)}</p>
         <span class="btn sm" style="background:#F5B93B">يلا نبدأ</span>
-        <div class="deco">${PLANT_ART(next.skill, 130)}</div>
       </button>
 
       <div class="section-title">أركان البستان</div>
       <div class="tiles">
-        <button class="tile" data-go="#/play"><div class="art">${A.flower('#E4713C')}</div><b>العب</b><small>6 مهارات، محطات قصيرة</small></button>
-        <button class="tile" data-go="#/stories"><div class="art">${A.moon()}</div><b>حكايات</b><small>قبل النوم، بصوت هادي</small></button>
-        <button class="tile" data-go="#/garden"><div class="art">${A.leaf('#3E9B4F')}</div><b>جنّتي</b><small>${stn(w.stations)} · ${sts(w.stars)}</small></button>
-        <button class="tile" data-go="#/parent"><div class="art">${A.house()}</div><b>بابا وماما</b><small>الوقت والتقرير</small></button>
-        <button class="tile wide-tile" data-go="#/cinema"><div class="art">${A.sun()}</div><b>سينما</b><small>حلقة قصيرة، وتسأل، وتجرّب</small></button>
+        <button class="tile" data-go="#/play"><div class="art">${A.ico('play', A.flower('#E4713C'))}</div><b>العب</b><small>6 مهارات، محطات قصيرة</small></button>
+        <button class="tile" data-go="#/stories"><div class="art">${A.ico('stories', A.moon())}</div><b>حكايات</b><small>قبل النوم، بصوت هادي</small></button>
+        <button class="tile" data-go="#/garden"><div class="art">${A.ico('garden', A.leaf('#3E9B4F'))}</div><b>جنّتي</b><small>${stn(w.stations)} · ${sts(w.stars)}</small></button>
+        <button class="tile" data-go="#/parent"><div class="art">${A.ico('parent', A.house())}</div><b>بابا وماما</b><small>الوقت والتقرير</small></button>
+        <button class="tile wide-tile" data-go="#/cinema"><b>سينما</b><small>حلقة قصيرة، وتسأل، وتجرّب</small></button>
       </div>
 
       <div class="note" style="margin-top:16px">
@@ -82,7 +81,7 @@
       </div>
 
       <div class="card pad" style="margin-top:12px;display:flex;gap:12px;align-items:center">
-        <div style="width:52px;height:52px;flex:0 0 auto">${A.bird()}</div>
+        <div style="width:52px;height:52px;flex:0 0 auto">${A.birdImg('think')}</div>
         <p style="font-size:.88rem;color:var(--muted);line-height:1.55"><b style="font-family:var(--display);color:var(--ink)">زقزوق بيقول:</b> ${esc(tipOfDay())}</p>
       </div>`;
     wire();
@@ -144,8 +143,8 @@
     view().innerHTML = `
       <div class="topbar"><div class="hello">جنّة ${esc(c.name)}<small>كل محطة بتكبّر زرعة في البستان</small></div>
         <div class="avatar-bird">${A.butterfly()}</div></div>
-      <div class="garden">
-        <div class="g-sun">${A.sun()}</div><div class="g-cloud">${A.cloud()}</div>
+      <div class="garden has-plate">
+        <img class="g-plate" src="${A.PLATE('garden-lawn')}" alt="">
         <div class="beds">${beds}</div>
         <div class="ground"></div>
       </div>
@@ -224,6 +223,7 @@
   }
 
   function sceneArt(kind, color) {
+    if (kind === 'sleep') return `<img class="scene-photo" src="${A.PLATE('bedroom')}" alt=""><img class="scene-bird" src="assets/art/bird-sleep.webp" alt="">`;
     const sky = kind === 'sleep' ? '#1B2740' : '#2C3B60';
     const moon = `<circle cx="70" cy="52" r="26" fill="#F5D98B"/>`;
     const stars = Array.from({ length: 22 }, () => `<circle cx="${Math.random() * 380}" cy="${Math.random() * 150}" r="${1 + Math.random() * 1.6}" fill="#FFF3DC" opacity="${.4 + Math.random() * .6}"/>`).join('');

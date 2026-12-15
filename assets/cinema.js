@@ -5,10 +5,34 @@
 
   /* ---------- مشاهد الحلقة (SVG من عندنا، مفيش صور خارجية) ---------- */
   const W = 380, H = 460;
+  const ART_DIR = 'assets/art/';
+  const P = (n) => ART_DIR + 'plate-' + n + '.webp';
+  const IMG_SKY = P('sky'), IMG_EXP = P('experiment'), IMG_SUNSET = P('sunset'), IMG_GARDEN = P('garden');
   const wrap = (inner, bg) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="${bg}"/>${inner}</svg>`;
   const hills = (a, b) => `<path d="M0 340 q70 -52 150 -14 q86 40 230 -10 v144 H0z" fill="${a}"/><path d="M0 382 q110 -34 210 -6 q90 26 170 -4 v88 H0z" fill="${b}"/>`;
   const birdAt = (x, y, size) => `<g transform="translate(${x},${y})">${A.bird().replace('<svg ', `<svg width="${size}" height="${size}" `)}</g>`;
   const grain = `<filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/><feColorMatrix type="saturate" values="0"/></filter><rect width="${W}" height="${H}" filter="url(#g)" opacity="0.05"/>`;
+
+  /* ---------- حلقة ٢: الغريب ---------- */
+  const starPath = (x, y, r, c) => { let d = ''; for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * .45 : r, a = -Math.PI / 2 + k * Math.PI / 5; d += (k ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1); } return `<path d="${d}Z" fill="${c}"/>`; };
+  const SH = {
+    circle: (x, y, c, r) => `<circle cx="${x}" cy="${y}" r="${r || 30}" fill="${c}"/>`,
+    square: (x, y, c, z) => `<rect x="${x - (z || 52) / 2}" y="${y - (z || 52) / 2}" width="${z || 52}" height="${z || 52}" rx="10" fill="${c}"/>`,
+    triangle: (x, y, c, z) => `<path d="M${x} ${y - (z || 58) / 2} L${x + (z || 58) / 2} ${y + (z || 58) / 2} L${x - (z || 58) / 2} ${y + (z || 58) / 2} Z" fill="${c}"/>`,
+    drop: (x, y, c) => `<path d="M${x} ${y - 34} C ${x + 30} ${y - 4}, ${x + 24} ${y + 30}, ${x} ${y + 30} C ${x - 24} ${y + 30}, ${x - 30} ${y - 4}, ${x} ${y - 34} Z" fill="${c}"/>`,
+    star: (x, y, c, z) => starPath(x, y, z || 28, c),
+  };
+  const POS = [[112, 142], [268, 142], [112, 300], [268, 300]];
+  function shapeScene(cfg, cls) {
+    return wrap(`
+      <defs><linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EC"/><stop offset="1" stop-color="#F4E4C8"/></linearGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#room)"/>
+      <path d="M0 366 q95 -32 190 -10 q95 22 190 -8 v112 H0z" fill="#CFE3BE"/>
+      ${cfg.map(([sh, c, z], k) => { const [x, y] = POS[k]; return `<g class="pick-item ${cls || ''}" data-item="${k}"><rect x="${x - 58}" y="${y - 58}" width="116" height="116" rx="32" fill="#FFFFFF" opacity=".8"/><rect x="${x - 58}" y="${y - 58}" width="116" height="116" rx="32" fill="none" stroke="#EBD9BB" stroke-width="2"/>${SH[sh](x, y, c, z)}</g>`; }).join('')}
+      ${grain}`);
+  }
+  const BASKET = (x, c) => `<g><path d="M${x - 54} 318 h108 l-14 74 q-40 12 -80 0 z" fill="${c}"/><path d="M${x - 60} 310 h120 q6 0 6 8 q0 8 -6 8 h-120 q-6 0 -6 -8 q0 -8 6 -8z" fill="${c}" opacity=".85"/></g>`;
+  const BLOCK = (x, y, c, cls) => `<rect class="${cls || ''}" x="${x - 17}" y="${y - 17}" width="34" height="34" rx="8" fill="${c}"/>`;
 
   const SCENES = {
     skyDay() {
@@ -66,6 +90,40 @@
         <g class="beamlight"><ellipse cx="216" cy="296" rx="32" ry="42" fill="#FFF2D0" opacity=".26" filter="url(#soft)"/><path d="M158 318 L392 168 L392 486 Z" fill="url(#bm)"/><path d="M158 318 L344 238 L344 404 Z" fill="url(#bm)" opacity=".75"/></g>
         <g opacity=".55"><circle cx="300" cy="120" r="5" fill="#FFE9B8"/><circle cx="326" cy="168" r="4" fill="#FFE9B8"/><circle cx="58" cy="150" r="4" fill="#FFE9B8"/></g>${grain}`);
     },
+
+    oddIntro() {
+      return wrap(`
+        <defs><linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EC"/><stop offset="1" stop-color="#F4E4C8"/></linearGradient></defs>
+        <rect width="${W}" height="${H}" fill="url(#room)"/>
+        <path d="M0 366 q95 -32 190 -10 q95 22 190 -8 v112 H0z" fill="#CFE3BE"/>
+        <g opacity=".5"><circle cx="112" cy="150" r="30" fill="#3E9B4F"/><path d="M268 122 l30 56 h-60z" fill="#3E9B4F"/><circle cx="112" cy="306" r="24" fill="#3E9B4F"/><path d="M268 280 l26 50 h-52z" fill="#3E9B4F"/></g>
+        <text x="190" y="250" text-anchor="middle" font-size="96" font-family="inherit" fill="#1B6047" opacity=".85">؟</text>
+        ${grain}`);
+    },
+    odd1() { return shapeScene([['circle', '#3E9B4F'], ['circle', '#3E9B4F'], ['circle', '#3E9B4F'], ['triangle', '#3E9B4F']]); },
+    odd2() { return shapeScene([['drop', '#4E9BDB'], ['drop', '#4E9BDB'], ['drop', '#E4713C'], ['drop', '#4E9BDB']]); },
+    odd3() { return shapeScene([['star', '#F5B93B', 26], ['star', '#F5B93B', 26], ['star', '#F5B93B', 26], ['star', '#F5B93B', 44]]); },
+    sortedRoom() {
+      return wrap(`
+        <defs><linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EC"/><stop offset="1" stop-color="#F4E4C8"/></linearGradient></defs>
+        <rect width="${W}" height="${H}" fill="url(#room)"/>
+        <rect y="330" width="${W}" height="130" fill="#C9A47A"/><rect y="330" width="${W}" height="10" fill="#B08A5F"/>
+        ${BASKET(112, '#3E9B4F')}${BASKET(268, '#4E9BDB')}
+        ${BLOCK(96, 290, '#3E9B4F')}${BLOCK(128, 292, '#3E9B4F')}${BLOCK(112, 268, '#3E9B4F')}
+        ${BLOCK(252, 290, '#4E9BDB')}${BLOCK(284, 292, '#4E9BDB')}${BLOCK(268, 268, '#4E9BDB')}
+        ${grain}`);
+    },
+    sortRoom() {
+      return wrap(`
+        <defs><linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EC"/><stop offset="1" stop-color="#F4E4C8"/></linearGradient></defs>
+        <rect width="${W}" height="${H}" fill="url(#room)"/>
+        <rect y="330" width="${W}" height="130" fill="#C9A47A"/><rect y="330" width="${W}" height="10" fill="#B08A5F"/>
+        ${BASKET(112, '#3E9B4F')}${BASKET(268, '#4E9BDB')}
+        ${BLOCK(96, 290, '#3E9B4F')}${BLOCK(128, 292, '#3E9B4F')}
+        ${BLOCK(252, 290, '#4E9BDB')}${BLOCK(284, 292, '#4E9BDB')}
+        <g class="sort-item" data-item="0">${BLOCK(190, 262, '#4E9BDB')}<rect x="176" y="248" width="28" height="28" rx="14" fill="none" stroke="#4E9BDB" stroke-width="2.5" opacity=".55"/></g>
+        ${grain}`);
+    },
     badge() {
       return wrap(`
         <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset="1" stop-color="#F5B93B"/></linearGradient></defs>
@@ -86,41 +144,90 @@
       tag: 'حلقة ١ · علوم',
       about: 'سؤال النهاردة، وتجربة تعملها في البيت بكوباية ماية وكشاف.',
       badge: { id: 'sky', name: 'شارة عالم السما' },
+      cover: 'plate-sky.webp',
       beats: [
-        { kind: 'ask', scene: 'skyDay', ms: 13000, line: 'بصّ لفوق. السما زرقا. ليه بقى؟',
+        { kind: 'ask', scene: 'skyDay', ms: 13000, sceneImg: IMG_SKY, imgPos: '5% 50%', line: 'بصّ لفوق. السما زرقا. ليه بقى؟',
           title: 'ليه السما زرقا؟', sub: 'دوس لما تكون جاهز' },
-        { kind: 'guess', scene: 'skyDay', line: 'نور الشمس أبيض، لكن جواه كل الألوان. إيه رأيك إيه اللي بيحصل؟',
+        { kind: 'guess', scene: 'skyDay', sceneImg: IMG_SKY, imgPos: '5% 50%', line: 'نور الشمس أبيض، لكن جواه كل الألوان. إيه رأيك إيه اللي بيحصل؟',
           q: 'إيه رأيك؟', options: ['عشان فيها مية', 'عشان النور بيتفرقع في الهوا', 'عشان البحر بيروح للسما'], right: 1 },
-        { kind: 'explain', scene: 'rays', line: 'لما النور يخبط في الهوا، الأزرق بيتنطر أسرع من باقي الألوان. وعشان كده لما تبص لفوق، الأزرق هو اللي بيوصلك من كل حتة.',
+        { kind: 'explain', scene: 'rays', sceneImg: IMG_EXP, imgPos: '35% 50%', line: 'لما النور يخبط في الهوا، الأزرق بيتنطر أسرع من باقي الألوان. وعشان كده لما تبص لفوق، الأزرق هو اللي بيوصلك من كل حتة.',
           title: 'الأزرق بيتنطر', sub: 'باقي الألوان بتعدّي' },
-        { kind: 'explain', scene: 'sunset', line: 'وقت الغروب النور بيقطع مسافة أطول، فالأزرق بيخلص في السكة، ويفضل الأحمر والبرتقالي.',
+        { kind: 'explain', scene: 'sunset', sceneImg: IMG_SUNSET, imgPos: '75% 50%', line: 'وقت الغروب النور بيقطع مسافة أطول، فالأزرق بيخلص في السكة، ويفضل الأحمر والبرتقالي.',
           title: 'والغروب بقى أحمر', sub: 'الأزرق خلص في السكة' },
-        { kind: 'experiment', scene: 'kitchen', line: 'تعالى نجربها في البيت: كوباية مية، نقطة لبن، وكشاف. دوس على الكشاف.',
+        { kind: 'experiment', scene: 'kitchen', sceneImg: IMG_EXP, imgPos: '35% 50%', line: 'تعالى نجربها في البيت: كوباية مية، نقطة لبن، وكشاف. دوس على الكشاف.',
           title: 'تجربة في البيت', sub: 'دوس على الكشاف', tap: 'torch' },
-        { kind: 'explain', scene: 'kitchen', line: 'شفت؟ الأزرق بيتنطر في المية، والباقي بيعدّي. نفس اللي بيحصل في السما.',
+        { kind: 'explain', scene: 'kitchen', sceneImg: IMG_EXP, imgPos: '35% 50%', line: 'شفت؟ الأزرق بيتنطر في المية، والباقي بيعدّي. نفس اللي بيحصل في السما.',
           title: 'شوفت الأزرق', sub: 'نفس اللي في السما', beam: true },
-        { kind: 'recap', scene: 'skyDay', line: 'فاكر؟ الأزرق بيتنطر أكتر، عشان كده السما زرقا، والغروب أحمر. بكرة سؤال جديد.',
+        { kind: 'recap', scene: 'skyDay', sceneImg: IMG_SKY, imgPos: '5% 50%', line: 'فاكر؟ الأزرق بيتنطر أكتر، عشان كده السما زرقا، والغروب أحمر. بكرة سؤال جديد.',
           title: 'خلاص فهمتها', sub: 'سؤال بكرة جديد' },
-        { kind: 'end', scene: 'badge', line: 'خد شارتك يا بطل، وروح زّرعها في جنّتك.',
+        { kind: 'end', scene: 'badge', sceneImg: IMG_GARDEN, imgPos: '46% 50%', line: 'خد شارتك يا بطل، وروح زّرعها في جنّتك.',
           title: 'شارة عالم السما', sub: 'روح زّرعها في جنّتك' },
       ],
     },
+      {
+        id: 'odd', draft: true, title: 'الغريب فين؟', tag: 'حلقة ٢ · تفكير',
+        about: 'تلات جولات: شكل، ولون، وحجم. وتلاقي الغريب بإيدك.',
+        badge: { id: 'odd', name: 'شارة صيّاد الغريب' },
+        cover: 'odd1',
+        beats: [
+          { kind: 'ask', scene: 'oddIntro', line: 'بص على الأربعة. واحد فيهم مش شبه الباقي. تعرف تلاقيه؟',
+            title: 'مين الغريب؟', sub: 'دوس لما تكون جاهز' },
+          { kind: 'pick', scene: 'odd1', right: 3, line: 'أربع دواير… وفيهم واحد شكله مختلف. دوس عليه.',
+            title: 'الشكل', sub: 'دوس على اللي مش دايره', ok: 'أيوه! ده مثلث، والباقي دواير.', no: 'ده شكله زي الباقي. بص على الشكل تاني.' },
+          { kind: 'pick', scene: 'odd2', right: 2, line: 'دلوقتي اللون: تلاتة أزرق، وواحد لونه مختلف.',
+            title: 'اللون', sub: 'دوس على اللي لونه مختلف', ok: 'أيوه! ده برتقالي، والباقي أزرق.', no: 'لونه أزرق زي الباقي. جرّب تاني.' },
+          { kind: 'pick', scene: 'odd3', right: 3, line: 'وآخر واحدة: كله نجوم، بس فيه نجمة أكبر من الباقي.',
+            title: 'الحجم', sub: 'دوس على النجمة الكبيرة', ok: 'أيوه! دي أكبر من الباقي.', no: 'دي نفس حجم الباقي. دور على الكبيرة.' },
+          { kind: 'explain', scene: 'sortedRoom', line: 'الغريب مش وحش. هو اللي عنده حاجة مختلفة: شكل، أو لون، أو حجم. ولما تلاقيه، بتعرف ترتّب الحاجات.',
+            title: 'الفرق هو المفتاح', sub: 'شكل، لون، حجم' },
+          { kind: 'experiment', scene: 'sortRoom', line: 'تعالى نرتّب: البلوك الأزرق اللي في النص، مكانه فين؟ دوس عليه.', tap: 'sort',
+            title: 'رتّب اللعب', sub: 'دوس على البلوك الأزرق' },
+          { kind: 'recap', scene: 'odd1', line: 'فاكر؟ الشكل، واللون، والحجم. تلات طرق تعرف بيهم الغريب. بكرة سؤال جديد.',
+            title: 'خلاص فهمتها', sub: 'سؤال بكرة جديد' },
+          { kind: 'end', scene: 'badge', line: 'خد شارتك يا بطل، وروح زّرعها في جنّتك.',
+            title: 'شارة صيّاد الغريب', sub: 'روح زّرعها في جنّتك' },
+        ],
+      },
   ];
 
   /* ---------- قائمة الحلقات ---------- */
   const view = () => document.getElementById('view');
   function list() {
-    const got = Store.badges().map((b) => b.id);
-    view().innerHTML = `
-      <div class="topbar"><div class="hello">سينما البستان<small>حلقة قصيرة، وتسأل، وتجرّب في البيت</small></div>
-        <div class="avatar-bird">${A.sun()}</div></div>
-      ${EPISODES.map((e, i) => `<button class="ep-card" data-ep="${e.id}">
-        <span class="poster">${SCENES[e.beats[0].scene]()}</span>
+    const got = Store.badges().map((x) => x.id);
+    const AR = ['١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    const live = EPISODES.filter((e) => !e.draft);
+    const card = (e, i) => {
+      const done = got.includes(e.badge.id);
+      return `<button class="shelf-card" data-ep="${e.id}">
+        <span class="poster"><img src="${ART_DIR}${e.cover || ('ep-' + e.id + '.jpg')}" alt="" loading="lazy" decoding="async"><i class="num">${AR[i] || (i + 1)}</i></span>
         <span class="txt"><small>${esc(e.tag)}</small><b>${esc(e.title)}</b>
-        <span class="row">${got.includes(e.badge.id) ? 'خدت الشارة' : 'لسه متفرجتش'}</span></span>
-      </button>`).join('')}
-      <div class="note" style="margin-top:10px">الحلقة دقيقتين تقريبًا، وبتوقف تسأل الطفل، وبتخلص بتجربة تعملوها مع بعض.</div>`;
+          <span class="row"><i class="pill ${done ? 'done' : 'new'}">${done ? 'اتفرجت' : 'جديد'}</i><i class="dur">دقيقة تقريبًا</i></span>
+        </span></button>
+        <div class="shelf-line"></div>`;
+    };
+    const soon = (i) => `<div class="shelf-card locked">
+        <span class="poster"><img src="${ART_DIR}soon.jpg" alt="" loading="lazy" decoding="async"><i class="num">${AR[i] || (i + 1)}</i></span>
+        <span class="txt"><small>حلقة جديدة</small><b>قريبًا</b>
+          <span class="row"><i class="pill soon">لسه بتتحضّر</i></span></span></div>
+        <div class="shelf-line"></div>`;
+    view().innerHTML = `
+      <div class="topbar cinema-top"><div class="hello">مسلسل بستان<small>حلقة قصيرة كل يوم: سؤال، وتخمين، وتجربة في البيت</small></div>
+        <div class="avatar-bird">${A.birdImg('wave')}</div></div>
+      <div class="shelf">
+        ${live.map((e, i) => card(e, i)).join('')}
+        ${soon(live.length)}${soon(live.length + 1)}
+      </div>
+      <div class="note" style="margin-top:12px">كل حلقة بتوقف تسأل الطفل، وتخليه يدوس بنفسه، وبتخلص بحاجة يعملها في البيت.</div>`;
     view().querySelectorAll('[data-ep]').forEach((b) => b.onclick = () => open(b.dataset.ep));
+    view().querySelectorAll('.shelf-card img').forEach((img) => {
+      img.onerror = () => {
+        const c = img.closest('.shelf-card');
+        const num = c.querySelector('.num');
+        const ep = EPISODES.find((e) => e.id === c.dataset.ep);
+        const art = ep ? SCENES[ep.cover || ep.beats[0].scene]() : '';
+        c.querySelector('.poster').innerHTML = art + (num ? num.outerHTML : '');
+      };
+    });
   }
 
   /* ---------- تشغيل حلقة ---------- */
@@ -166,10 +273,11 @@
       clearTimeout(timer);
       const b = ep.beats[i];
       answered = false;
-      sceneEl.innerHTML = SCENES[b.scene]();
+      sceneEl.innerHTML = b.sceneImg ? `<img class="ep-photo" src="${b.sceneImg}" alt="" style="object-position:${b.imgPos || '50% 50%'}">` : SCENES[b.scene]();
       sceneEl.appendChild(capEl);
       if (b.kind === 'ask' && b.title) sceneEl.insertAdjacentHTML('beforeend', `<div class="ep-q">${esc(b.title)}</div>`);
-      sceneEl.classList.remove('pop'); void sceneEl.offsetWidth; sceneEl.classList.add('pop');
+      sceneEl.classList.remove('pop', 'lit', 'dim'); void sceneEl.offsetWidth; sceneEl.classList.add('pop');
+      if (b.tap === 'torch') { sceneEl.classList.add('dim'); sceneEl.insertAdjacentHTML('beforeend', '<span class="tap-hint"></span>'); }
       capEl.textContent = b.line;
       capEl.classList.add('on');
       titleEl.textContent = b.title || '';
@@ -184,10 +292,28 @@
         optsEl.innerHTML = b.options.map((o, k) => `<button class="ep-opt" data-opt="${k}">${esc(o)}</button>`).join('');
         optsEl.querySelectorAll('[data-opt]').forEach((btn) => btn.onclick = () => pick(+btn.dataset.opt, btn));
       }
+      if (b.kind === 'pick') {
+        nextBtn.classList.add('hide');
+        sceneEl.querySelectorAll('[data-item]').forEach((it) => {
+          it.onclick = (ev) => { ev.stopPropagation(); pickItem(+it.dataset.item, it); };
+        });
+      }
+      if (b.tap === 'sort') {
+        nextBtn.textContent = 'شوف النتيجة';
+        const it = sceneEl.querySelector('.sort-item');
+        if (it) it.onclick = (ev) => {
+          ev.stopPropagation();
+          if (sceneEl.classList.contains('sorted')) return;
+          sceneEl.classList.add('sorted');
+          Store.sparkle(window.innerWidth / 2, window.innerHeight * .45);
+          say('أيوه! الأزرق مع الأزرق.');
+          setTimeout(go, 1700);
+        };
+      }
       if (b.tap === 'torch') {
         const light = () => {
           if (sceneEl.classList.contains('lit')) return;
-          sceneEl.classList.add('lit');
+          sceneEl.classList.remove('dim'); sceneEl.classList.add('lit');
           say('نور! شوف الأزرق في المية');
           setTimeout(() => go(), 1700);
         };
@@ -200,6 +326,20 @@
       if (b.beam) sceneEl.classList.add('lit');
       if (b.kind === 'end') award();
       if (b.ms) timer = setTimeout(() => { if (i < ep.beats.length - 1) go(); }, b.ms);
+    }
+    function pickItem(k, node) {
+      const b = ep.beats[i];
+      if (node.classList.contains('good')) return;
+      if (k === b.right) {
+        node.classList.add('good');
+        Store.sparkle(window.innerWidth / 2, window.innerHeight * .45);
+        say(b.ok || 'أيوه!');
+        setTimeout(go, 1600);
+      } else {
+        node.classList.add('try');
+        say(b.no || 'بص تاني.');
+        setTimeout(() => node.classList.remove('try'), 620);
+      }
     }
     function pick(k, btn) {
       if (answered) return;

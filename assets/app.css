@@ -126,10 +126,14 @@ a{color:inherit}
   background:rgba(255,253,248,.94);border-top:1px solid var(--line);
   backdrop-filter:blur(10px);z-index:20;
 }
-.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:6px 0;border-radius:16px;font-size:.72rem;color:#8A9188;font-family:var(--body);font-weight:600}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:4px 0;border-radius:16px;font-size:.72rem;color:#8A9188;font-family:var(--body);font-weight:600}
 .nav button svg{width:24px;height:24px}
-.nav button.on{color:var(--green);background:#EDF6F0}
+.nav button.on{color:var(--green)}
+.tab-ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;transition:background .18s ease}
+.nav button.on .tab-ico{background:#E6F2EA}
+.tab-ico .ico-slot{width:25px;height:25px}
+.tab-ico .ico-img{border-radius:6px}
 
 /* ===== قائمة المهارات ===== */
 .skill-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r-lg);
@@ -272,7 +276,7 @@ a{color:inherit}
 .sheet .art{width:110px;height:110px;margin:0 auto 6px}
 .sheet .art svg{width:100%;height:100%}
 .sheet .actions{display:grid;gap:10px;margin-top:16px}
-.toast{position:fixed;left:0;right:0;bottom:96px;max-width:420px;margin:0 auto;z-index:50;
+.toast{position:fixed;left:0;right:0;bottom:106px;max-width:420px;margin:0 auto;z-index:50;
   background:#20322B;color:#FFF8EC;padding:12px 18px;border-radius:999px;text-align:center;
   font-size:.92rem;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:up .3s}
 @keyframes up{from{transform:translateY(14px);opacity:0}}
@@ -292,7 +296,8 @@ a{color:inherit}
 .field input:focus{outline:2px solid #BFD9CB;border-color:var(--green)}
 
 /* ===== السينما ===== */
-.wide-tile{grid-column:1 / -1;min-height:96px;flex-direction:row;align-items:center;gap:12px}
+.wide-tile{grid-column:1 / -1;min-height:92px;align-items:center;justify-content:center;text-align:center;gap:2px;
+  background:linear-gradient(135deg,#FFF8E8,#FCEFD8)}
 .wide-tile .art{position:static;width:44px;height:44px;flex:0 0 auto}
 .wide-tile b{margin:0}
 .ep-card{display:flex;gap:12px;align-items:center;width:100%;text-align:right;padding:10px;border-radius:var(--r-lg);
@@ -364,3 +369,80 @@ a{color:inherit}
 .ep .badge-in{animation:badgeIn .8s cubic-bezier(.2,1.4,.4,1) both;transform-origin:190px 210px}
 @keyframes badgeIn{from{transform:scale(.6) rotate(-8deg);opacity:0}}
 @media (prefers-reduced-motion: reduce){.ep *,.ep-scene *{animation:none!important;transition:none!important}}
+
+/* رفّ المسلسل */
+.shelf{display:flex;flex-direction:column}
+.shelf-card{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;background:#FFFDF8;
+  border:1px solid var(--line);border-radius:22px;padding:12px;text-align:right;cursor:pointer;
+  box-shadow:0 2px 0 rgba(31,107,79,.06);font-family:inherit;color:inherit;width:100%}
+.shelf-card:active{transform:translateY(1px)}
+.shelf-card .poster{position:relative;width:104px;height:104px;border-radius:16px;overflow:hidden;background:#DCEBF7;display:block}
+.shelf-card .poster svg{width:100%;height:100%;display:block}
+.shelf-card .num{position:absolute;inset-inline-start:8px;top:8px;width:26px;height:26px;border-radius:50%;
+  background:rgba(255,253,248,.94);color:#1B6047;font-family:var(--display);font-weight:700;font-size:.82rem;
+  display:grid;place-items:center;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.shelf-card .txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.shelf-card .txt small{color:#8A7B63;font-size:.76rem}
+.shelf-card .txt b{font-family:var(--display);font-size:1.16rem;color:#1B2B24;line-height:1.3}
+.shelf-card .row{display:flex;gap:8px;align-items:center;margin-top:3px}
+.pill{font-style:normal;font-size:.72rem;padding:3px 10px;border-radius:99px}
+.pill.new{background:#E4713C;color:#FFF6EC}
+.pill.done{background:#E7F3EA;color:#1F6B4F}
+.dur{font-style:normal;font-size:.72rem;color:#8A7B63}
+.cinema-top .avatar-bird svg{animation:birdBob 3.8s ease-in-out infinite}
+@keyframes birdBob{50%{transform:translateY(-4px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.cinema-top .avatar-bird svg{animation:none}}
+.shelf-card .poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.shelf-card:active .poster img{transform:scale(1.05)}
+.shelf-card.locked{opacity:.75;box-shadow:none;cursor:default;background:#FBF6EC}
+.shelf-card{animation:shelfIn .55s cubic-bezier(.2,.9,.2,1) both}
+.shelf-card:nth-of-type(2){animation-delay:.07s}
+.shelf-card:nth-of-type(3){animation-delay:.14s}
+.shelf-card:nth-of-type(4){animation-delay:.21s}
+@keyframes shelfIn{from{opacity:0;transform:translateY(14px)}}
+.pill.soon{background:#EFE3CC;color:#8A7B63}
+.ep-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.shelf-card{animation:none}}
+.shelf-line{height:7px;margin:2px 14px 10px;border-radius:99px;background:linear-gradient(#E9D8B8,#D8C09B);
+  box-shadow:0 3px 0 rgba(0,0,0,.05)}
+.ep .pick-item{cursor:pointer;transition:transform .18s ease}
+.ep .pick-item.good{transform:translateY(-7px)}
+.ep .pick-item.good rect:first-child{stroke:#3E9B4F;stroke-width:5}
+.ep .pick-item.try{animation:wiggle .42s ease}
+@keyframes wiggle{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ep .sort-item{cursor:pointer;transition:transform .55s cubic-bezier(.2,.9,.2,1)}
+.ep .sorted .sort-item{transform:translate(64px,-26px)}
+
+/* ===== الصور الفنية (WebP) ===== */
+.art-img{display:block;width:100%;height:100%;object-fit:contain}
+.bird-img{filter:drop-shadow(0 8px 14px rgba(31,58,42,.18))}
+.avatar-bird .bird-img{animation:birdBob 3.8s ease-in-out infinite}
+.welcome .art .bird-img{animation:welcomeBob 4.8s ease-in-out infinite}
+@keyframes welcomeBob{50%{transform:translateY(-7px) rotate(-2deg)}}
+/* جنينة: البلاطة أرضية الركن */
+.garden.has-plate{background:linear-gradient(180deg,#FFFDF8 0%,#FDF6EA 100%)}
+.garden.has-plate .beds{margin-top:2px}
+.garden.has-plate .g-plate{position:absolute;left:0;right:0;bottom:0;width:100%;height:124px;object-fit:cover;object-position:50% 100%;z-index:0;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%);mask-image:linear-gradient(180deg,transparent 0,#000 30%)}
+.garden.has-plate .beds{position:relative;z-index:2}
+.garden.has-plate .beds>button{background:rgba(255,255,255,.9);border-radius:16px;box-shadow:0 8px 18px rgba(31,58,42,.14)}
+.garden.has-plate .ground{display:none}
+/* شاشة النوم */
+.reader .scene .scene-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reader .scene .scene-bird{position:absolute;left:14px;bottom:8px;width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+/* لوحات الحلقات */
+.ep-scene .ep-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:plateIn 2.4s ease-out both;transition:filter .8s ease}
+@keyframes plateIn{from{transform:scale(1.08)}to{transform:scale(1)}}
+.ep-scene.dim .ep-photo{filter:brightness(.52) saturate(.78)}
+.ep-scene.lit .ep-photo{filter:brightness(1.12) saturate(1.06)}
+.tap-hint{position:absolute;left:31%;top:55%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:3px solid rgba(255,246,214,.92);z-index:4;pointer-events:none;animation:tapPulse 1.9s ease-out infinite}
+@keyframes tapPulse{0%{transform:scale(.78);box-shadow:0 0 0 0 rgba(255,246,214,.6)}70%{transform:scale(1.12);box-shadow:0 0 0 24px rgba(255,246,214,0)}100%{transform:scale(1.12);box-shadow:0 0 0 0 rgba(255,246,214,0)}}
+@media(prefers-reduced-motion:reduce){.ep-scene .ep-photo,.tap-hint,.avatar-bird .bird-img,.welcome .art .bird-img{animation:none!important}}
+.ep-scene.lit .tap-hint{display:none}
+.ep-scene .ep-cap{background:linear-gradient(180deg,rgba(18,26,22,0) 0%,rgba(18,26,22,.72) 70%);text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.ep-scene .ep-q{box-shadow:0 10px 26px rgba(20,40,30,.22)}
+/* ===== فتحات الأيقونات (بتتحوّل لصور لما تنزل) ===== */
+.ico-slot{display:block;width:100%;height:100%;line-height:0}
+.ico-slot .ico-img{width:100%;height:100%;object-fit:contain;display:block}
+.ico-slot svg{display:none;width:100%;height:100%}
+.ico-slot.fallback svg{display:block}

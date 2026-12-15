@@ -12,7 +12,7 @@
       { id: 'stories', label: 'حكايات', icon: 'book', href: '#/stories' },
       { id: 'garden', label: 'جنّتي', icon: 'leaf', href: '#/garden' },
     ];
-    return `<nav class="nav">${items.map((i) => `<button data-nav="${i.href}" class="${active === i.id ? 'on' : ''}">${I(i.icon)}<span>${i.label}</span></button>`).join('')}</nav>`;
+    return `<nav class="nav">${items.map((i) => `<button data-nav="${i.href}" class="${active === i.id ? 'on' : ''}">${'<span class="tab-ico">' + A.ico(i.id, I(i.icon)) + '</span>'}<span>${i.label}</span></button>`).join('')}</nav>`;
   }
 
   function route() {
