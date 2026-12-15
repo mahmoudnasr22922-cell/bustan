@@ -85,6 +85,18 @@
       node.classList.remove('has-video');
     }
 
+    function pauseVid() {
+      if (!vidEl || vidEl.paused) return;
+      vidEl.dataset.wasPlaying = '1';
+      try { vidEl.pause(); } catch (e) {}
+    }
+
+    function resumeVid() {
+      if (!vidEl || vidEl.dataset.wasPlaying !== '1' || !node.classList.contains('has-video')) return;
+      delete vidEl.dataset.wasPlaying;
+      try { const p = vidEl.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    }
+
     function setImg(src) {
       imgEl.onerror = () => { imgEl.onerror = null; const f = ART + (cur().fallback || 'scene-sky-1.webp'); imgEl.src = f; bgEl.src = f; swayEl.src = f; };
       imgEl.onload = () => {
@@ -148,6 +160,7 @@
       clearFallback();
       done = false;
       node.classList.remove('done');
+      resumeVid();
       const p = audio.play();
       if (p && p.catch) p.catch(() => armFallback());
       setPlaying(true);
@@ -173,6 +186,7 @@
       done = true;
       clearFallback();
       audio.pause();
+      pauseVid();
       setPlaying(false);
       bigBtn.classList.add('on');
       node.classList.add('done');
@@ -187,7 +201,7 @@
 
     function toggle() {
       if (done) return restart();
-      if (playing) { audio.pause(); clearFallback(); setPlaying(false); return; }
+      if (playing) { audio.pause(); pauseVid(); clearFallback(); setPlaying(false); return; }
       playNow();
     }
 
@@ -196,6 +210,7 @@
     function stop() {
       clearFallback();
       audio.pause();
+      pauseVid();
       try { audio.currentTime = 0; } catch (e) {}
       i = 0; done = false;
       node.classList.remove('done');
@@ -207,7 +222,7 @@
 
     function openFilm() {
       if (!ep.film) return;
-      audio.pause(); clearFallback(); setPlaying(false);
+      audio.pause(); pauseVid(); clearFallback(); setPlaying(false);
       const w = document.createElement('div');
       w.className = 'film-wrap';
       w.innerHTML = `<video class="film-vid" src="${ep.film}" controls playsinline preload="metadata"
@@ -216,7 +231,7 @@
       node.appendChild(w);
       const v = w.querySelector('video');
       const p = v.play(); if (p && p.catch) p.catch(() => {});
-      const shut = () => { try { v.pause(); } catch (e) {} w.remove(); };
+      const shut = () => { try { v.pause(); } catch (e) {} w.remove(); resumeVid(); };
       w.querySelector('.film-x').onclick = (e) => { e.stopPropagation(); shut(); };
       w.addEventListener('click', (e) => { if (e.target === w) shut(); });
     }
