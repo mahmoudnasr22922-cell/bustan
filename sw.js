@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v16';
+const CACHE = 'bustan-v17';
 const ASSETS = [
   "./assets/art/bird-wave.webp",
   "./assets/art/bird-think.webp",
@@ -74,10 +74,14 @@ const ASSETS = [
   "./assets/story.js",
   "./index.html",
   "./media/characters.html",
-  "./media/chars/rana.webp",
-  "./media/chars/adam.webp",
-  "./media/chars/salma.webp",
-  "./media/chars/baba.webp",
+  "./media/chars/talia.webp",
+  "./media/chars/nasr.webp",
+  "./media/chars/omar.webp",
+  "./media/chars/gamal.webp",
+  "./media/chars/saleem.webp",
+  "./media/chars/mahmoud.webp",
+  "./media/chars/ahmed.webp",
+  "./media/chars/fatima.webp",
   "./media/chars/zqzq.webp",
   "./media/muse-test.html",
   "./media/muse-test.mp4",
