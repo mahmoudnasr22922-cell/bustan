@@ -1,0 +1,154 @@
+/* بستان — الحالة والتخزين والوقت والصوت */
+(function (global) {
+  const KEY = 'bustan.v1';
+  /* كل الأرقام في التطبيق بتعدي من هنا. عايز ترجع للأرقام العربية (٠١٢٣)؟
+     غيّر السطر اللي تحت ده لـ: String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]) */
+  const ar = (n) => String(n);
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const mmss = (sec) => {
+    sec = Math.max(0, Math.round(sec));
+    return `${ar(Math.floor(sec / 60))}:${ar(String(sec % 60).padStart(2, '0'))}`;
+  };
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const plural = (n, one, two, many) => { n = +n; if (n === 1) return one; if (n === 2) return two; if (n >= 3 && n <= 10) return `${ar(n)} ${many}`; return `${ar(n)} ${one}`; };
+  const mins = (n) => plural(n, 'دقيقة', 'دقيقتين', 'دقايق');
+  const stn = (n) => plural(n, 'محطة', 'محطتين', 'محطات');
+  const sts = (n) => plural(n, 'نجمة', 'نجمتين', 'نجوم');
+
+  const DEFAULT = () => ({
+    version: 1,
+    children: [],
+    active: null,
+    settings: { pin: null, sessionMinutes: 15, extraMinutes: 0, sound: true, maxExtraPerDay: 10 },
+    progress: {},   // childId -> { skill: { station, stars, correct, wrong, best } }
+    log: [],        // { d, childId, skill, sec, stars, correct, wrong, at }
+    usage: {},      // childId -> { 'YYYY-MM-DD': seconds }
+    createdAt: Date.now(),
+  });
+
+  let state = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return DEFAULT();
+      const s = JSON.parse(raw);
+      return Object.assign(DEFAULT(), s, { settings: Object.assign(DEFAULT().settings, s.settings || {}) });
+    } catch (e) { return DEFAULT(); }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ---------- الأطفال ---------- */
+  function child() { return state.children.find((c) => c.id === state.active) || state.children[0] || null; }
+  function addChild(name, age, avatar) {
+    const id = 'c' + Math.random().toString(36).slice(2, 8);
+    state.children.push({ id, name, age: +age || 4, avatar: avatar || 'sun', createdAt: Date.now() });
+    state.active = id;
+    if (!state.progress[id]) state.progress[id] = {};
+    if (!state.usage[id]) state.usage[id] = {};
+    save();
+    return id;
+  }
+  function setActive(id) { state.active = id; save(); }
+  function prog(childId, skill) {
+    state.progress[childId] = state.progress[childId] || {};
+    const p = state.progress[childId];
+    if (!p[skill]) p[skill] = { station: 0, stars: 0, correct: 0, wrong: 0 };
+    return p[skill];
+  }
+
+  /* ---------- نتائج ---------- */
+  function recordRound(skill, correct, total, stars, sec) {
+    const c = child(); if (!c) return;
+    const p = prog(c.id, skill);
+    p.station += 1;
+    p.stars += stars;
+    p.correct += correct;
+    p.wrong += (total - correct);
+    state.log.push({ d: dayKey(), childId: c.id, skill, sec: sec || 0, stars, correct, wrong: total - correct, at: Date.now() });
+    if (state.log.length > 2000) state.log = state.log.slice(-1500);
+    save();
+  }
+
+  /* ---------- الوقت ---------- */
+  function usedToday(childId) {
+    const id = childId || (child() || {}).id; if (!id) return 0;
+    state.usage[id] = state.usage[id] || {};
+    return state.usage[id][dayKey()] || 0;
+  }
+  function addSeconds(n) {
+    const c = child(); if (!c) return;
+    state.usage[c.id] = state.usage[c.id] || {};
+    const k = dayKey();
+    state.usage[c.id][k] = (state.usage[c.id][k] || 0) + n;
+    save();
+  }
+  function limitSeconds() { return (state.settings.sessionMinutes + (state.settings.extraMinutes || 0)) * 60; }
+  function addExtra(min) { state.settings.extraMinutes = (state.settings.extraMinutes || 0) + min; save(); }
+
+  /* ---------- أرقام الأسبوع ---------- */
+  function week(childId) {
+    const id = childId || (child() || {}).id; if (!id) return { minutes: 0, stations: 0, stars: 0, days: 0, skills: {} };
+    const out = { minutes: 0, stations: 0, stars: 0, days: 0, skills: {} };
+    const days = new Set();
+    const cutoff = Date.now() - 7 * 864e5;
+    state.log.filter((r) => r.childId === id && r.at >= cutoff).forEach((r) => {
+      out.stations += 1; out.stars += r.stars; days.add(r.d);
+      out.skills[r.skill] = out.skills[r.skill] || { correct: 0, wrong: 0, stations: 0 };
+      out.skills[r.skill].correct += r.correct; out.skills[r.skill].wrong += r.wrong; out.skills[r.skill].stations += 1;
+    });
+    const u = state.usage[id] || {};
+    let sec = 0;
+    Object.entries(u).forEach(([d, s]) => { if (new Date(d).getTime() >= cutoff) { sec += s; if (s > 20) days.add(d); } });
+    out.minutes = Math.round(sec / 60) || (sec > 30 ? 1 : 0);
+    out.days = days.size;
+    return out;
+  }
+
+  /* ---------- الصوت ---------- */
+  let voice = null;
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const vs = speechSynthesis.getVoices();
+    voice = vs.find((v) => /ar[-_]EG/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null;
+    return voice;
+  }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function say(text) {
+    if (!state.settings.sound || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-EG'; u.rate = .86; u.pitch = 1.05;
+      if (!voice) pickVoice();
+      if (voice) u.voice = voice;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  const canSpeak = () => 'speechSynthesis' in window;
+
+  /* ---------- مساعدات ---------- */
+  function toast(msg, ms = 2600) {
+    document.querySelectorAll('.toast').forEach((t) => t.remove());
+    const t = el(`<div class="toast">${esc(msg)}</div>`);
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), ms);
+  }
+  function sparkle(x, y, glyph = '✦') {
+    const s = el(`<div class="sparkle" style="left:${x}px;top:${y}px;color:#F5B93B">${glyph}</div>`);
+    document.body.appendChild(s); setTimeout(() => s.remove(), 750);
+  }
+
+  global.Store = {
+    get state() { return state; }, save, child, addChild, setActive, prog,
+    recordRound, usedToday, addSeconds, limitSeconds, addExtra, week, plural, mins, stn, sts,
+    say, canSpeak, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle,
+    reset() { state = DEFAULT(); save(); },
+    exportJSON() { return JSON.stringify(state, null, 2); },
+    importJSON(txt) { const s = JSON.parse(txt); state = Object.assign(DEFAULT(), s); save(); },
+  };
+})(window);

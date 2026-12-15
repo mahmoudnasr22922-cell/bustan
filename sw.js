@@ -1,0 +1,53 @@
+const CACHE = 'bustan-v1';
+const ASSETS = [
+  "./app.html",
+  "./assets/app.css",
+  "./assets/art.js",
+  "./assets/boot.js",
+  "./assets/content.js",
+  "./assets/demo.js",
+  "./assets/fonts/baloo-500-ar.woff2",
+  "./assets/fonts/baloo-500-lat.woff2",
+  "./assets/fonts/baloo-600-ar.woff2",
+  "./assets/fonts/baloo-600-lat.woff2",
+  "./assets/fonts/baloo-700-ar.woff2",
+  "./assets/fonts/baloo-700-lat.woff2",
+  "./assets/fonts/baloo-800-ar.woff2",
+  "./assets/fonts/baloo-800-lat.woff2",
+  "./assets/fonts/baloo.css",
+  "./assets/fonts/fonts.css",
+  "./assets/fonts/plex-400-ar.woff2",
+  "./assets/fonts/plex-400-lat.woff2",
+  "./assets/fonts/plex-500-ar.woff2",
+  "./assets/fonts/plex-500-lat.woff2",
+  "./assets/fonts/plex-600-ar.woff2",
+  "./assets/fonts/plex-600-lat.woff2",
+  "./assets/fonts/plex-700-ar.woff2",
+  "./assets/fonts/plex-700-lat.woff2",
+  "./assets/fonts/plex.css",
+  "./assets/games.js",
+  "./assets/icon.svg",
+  "./assets/landing.css",
+  "./assets/store.js",
+  "./assets/views.js",
+  "./index.html",
+  "./manifest.webmanifest"
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      return res;
+    }).catch(() => caches.match('./app.html')))
+  );
+});

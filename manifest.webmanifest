@@ -1,0 +1,11 @@
+{
+  "name": "بستان — تعلّم ولعب بوقت محدد",
+  "short_name": "بستان",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./app.html",
+  "display": "standalone",
+  "background_color": "#FFF7EC",
+  "theme_color": "#1F6B4F",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
