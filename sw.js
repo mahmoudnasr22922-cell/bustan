@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v11';
+const CACHE = 'bustan-v13';
 const ASSETS = [
   "./assets/art/bird-wave.webp",
   "./assets/art/bird-think.webp",
@@ -34,6 +34,12 @@ const ASSETS = [
   "./assets/audio/ep-sky-4.mp3",
   "./assets/audio/ep-sky-5.mp3",
   "./assets/audio/ep-sky-6.mp3",
+  "./assets/art/bird-wave-blink.webp",
+  "./assets/art/bird-think-blink.webp",
+  "./assets/art/bird-point-blink.webp",
+  "./assets/art/fx-cloud-1.webp",
+  "./assets/art/fx-cloud-2.webp",
+  "./assets/art/fx-rays.webp",
   "./app.html",
   "./assets/app.css",
   "./assets/art.js",

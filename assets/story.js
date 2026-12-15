@@ -8,7 +8,7 @@
 
   const clipsOf = (s) => (Array.isArray(s.audio) ? s.audio : [{ file: s.audio }]);
 
-  function play(ep) {
+  function play(ep, startAt) {
     if (live) { try { live.close(); } catch (e) {} }
     const scenes = ep.story || [];
     if (!scenes.length) return;
@@ -18,7 +18,13 @@
     node.innerHTML = `
       <div class="story-stage">
         <img class="story-bg" data-bg alt="" aria-hidden="true" decoding="async">
-        <img class="story-img" data-img alt="" decoding="async">
+        <div class="story-plate">
+          <img class="story-img" data-img alt="" decoding="async">
+          <img class="story-sway" data-sway alt="" aria-hidden="true" decoding="async">
+        </div>
+        <div class="story-fx" aria-hidden="true">
+          <img class="fx-rays" src="assets/art/fx-rays.webp" alt="">
+        </div>
         <div class="story-scrim"></div>
         <div class="story-top">
           <button class="round-btn story-x" data-act="close" aria-label="قفل">${I('back')}</button>
@@ -37,6 +43,7 @@
 
     const imgEl = node.querySelector('[data-img]');
     const bgEl = node.querySelector('[data-bg]');
+    const swayEl = node.querySelector('[data-sway]');
     const capEl = node.querySelector('[data-cap]');
     const countEl = node.querySelector('[data-count]');
     const barEl = node.querySelector('[data-bar]');
@@ -47,7 +54,7 @@
     const toggleLbl = toggleBtn.querySelector('[data-lbl]');
     const audio = new Audio();
     audio.preload = 'auto';
-    let i = 0, ci = 0, playing = false, done = false, fallback = null;
+    let i = Math.max(0, Math.min(startAt || 0, scenes.length - 1)), ci = 0, playing = false, done = false, fallback = null;
     const startedAt = Date.now();
 
     const cur = () => scenes[i];
@@ -68,9 +75,14 @@
     audio.addEventListener('error', () => { if (!done) armFallback(); });
 
     function setImg(src) {
-      imgEl.onerror = () => { imgEl.onerror = null; const f = ART + (cur().fallback || 'plate-sky.webp'); imgEl.src = f; bgEl.src = f; };
-      imgEl.src = src; bgEl.src = src;
+      imgEl.onerror = () => { imgEl.onerror = null; const f = ART + (cur().fallback || 'plate-sky.webp'); imgEl.src = f; bgEl.src = f; swayEl.src = f; };
+      imgEl.onload = () => {
+        const portrait = imgEl.naturalHeight > imgEl.naturalWidth * 1.05;
+        node.classList.toggle('is-portrait', portrait);
+      };
+      imgEl.src = src; bgEl.src = src; swayEl.src = src;
       imgEl.style.objectPosition = cur().pos || '50% 50%';
+      swayEl.style.objectPosition = imgEl.style.objectPosition;
     }
 
     function paint() {

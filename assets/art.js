@@ -120,7 +120,13 @@
   const A = global.ART;
   const IMG = (file, cls) => `<img class="art-img ${cls || ''}" src="assets/art/${file}" alt="" loading="lazy" decoding="async">`;
   A.img = IMG;
-  A.birdImg = (pose, cls) => IMG(`bird-${pose}.webp`, `bird-img ${cls || ''}`);
+  const BLINK = { wave: 1, think: 1, point: 1 };
+  A.birdImg = (pose, cls) => {
+    const d = { wave: 0.4, think: 3.1, point: 5.2 }[pose] || 0;
+    const blink = BLINK[pose]
+      ? `<img class="bird-blink" src="assets/art/bird-${pose}-blink.webp" alt="" aria-hidden="true">` : '';
+    return `<span class="bird-live ${cls || ''}" style="--bd:${d}s"><img class="art-img bird-img" src="assets/art/bird-${pose}.webp" alt="" decoding="async">${blink}</span>`;
+  };
   A.plateImg = (name, cls) => IMG(`plate-${name}.webp`, `plate-img ${cls || ''}`);
   A.PLATE = (name) => `assets/art/plate-${name}.webp`;
 })(window);

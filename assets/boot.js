@@ -34,7 +34,11 @@
     else V.home();
     document.querySelectorAll('.nav').forEach((n) => n.remove());
     document.getElementById('app').insertAdjacentHTML('beforeend', nav(page));
-    document.querySelectorAll('[data-nav]').forEach((b) => b.onclick = () => (location.hash = b.dataset.nav));
+    document.querySelectorAll('[data-nav]').forEach((b) => b.onclick = () => {
+      b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');
+      setTimeout(() => b.classList.remove('tap'), 460);
+      location.hash = b.dataset.nav;
+    });
     paintSky();
   }
 
