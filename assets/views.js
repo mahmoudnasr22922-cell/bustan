@@ -74,6 +74,7 @@
         <button class="tile" data-go="#/stories"><div class="art">${A.moon()}</div><b>حكايات</b><small>قبل النوم، بصوت هادي</small></button>
         <button class="tile" data-go="#/garden"><div class="art">${A.leaf('#3E9B4F')}</div><b>جنّتي</b><small>${stn(w.stations)} · ${sts(w.stars)}</small></button>
         <button class="tile" data-go="#/parent"><div class="art">${A.house()}</div><b>بابا وماما</b><small>الوقت والتقرير</small></button>
+        <button class="tile wide-tile" data-go="#/cinema"><div class="art">${A.sun()}</div><b>سينما</b><small>حلقة قصيرة، وتسأل، وتجرّب</small></button>
       </div>
 
       <div class="note" style="margin-top:16px">
@@ -153,6 +154,8 @@
         <div class="stat"><b>${ar(w.stations)}</b><small>محطة</small></div>
         <div class="stat"><b>${ar(w.stars)}</b><small>نجمة</small></div>
       </div>
+      ${Store.badges().length ? `<div class="section-title">شارات</div>
+        <div class="badges">${Store.badges().map((b) => `<span class="badge-chip"><i>${A.star('#F5B93B')}</i>${esc(b.name)}</span>`).join('')}</div>` : ''}
       <div class="section-title">شهادات</div>
       ${certs.length ? certs.map((s) => `<button class="skill-row" data-cert="${s.id}">
           <div class="ico" style="background:${s.tint}">${A.star('#F5B93B')}</div>

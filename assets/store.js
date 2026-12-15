@@ -26,6 +26,7 @@
     settings: { pin: null, sessionMinutes: 15, extraMinutes: 0, sound: true, maxExtraPerDay: 10 },
     progress: {},   // childId -> { skill: { station, stars, correct, wrong, best } }
     log: [],        // { d, childId, skill, sec, stars, correct, wrong, at }
+    badges: {},     // childId -> [{ id, name, at }]
     usage: {},      // childId -> { 'YYYY-MM-DD': seconds }
     createdAt: Date.now(),
   });
@@ -72,6 +73,19 @@
     state.log.push({ d: dayKey(), childId: c.id, skill, sec: sec || 0, stars, correct, wrong: total - correct, at: Date.now() });
     if (state.log.length > 2000) state.log = state.log.slice(-1500);
     save();
+  }
+
+  /* ---------- الشارات ---------- */
+  function awardBadge(id, name) {
+    const c = child(); if (!c) return false;
+    state.badges = state.badges || {};
+    const list = state.badges[c.id] = state.badges[c.id] || [];
+    if (list.some((b) => b.id === id)) return false;
+    list.push({ id, name, at: Date.now() }); save(); return true;
+  }
+  function badges(childId) {
+    const id = childId || (child() || {}).id;
+    return ((state.badges || {})[id] || []);
   }
 
   /* ---------- الوقت ---------- */
@@ -146,7 +160,7 @@
   global.Store = {
     get state() { return state; }, save, child, addChild, setActive, prog,
     recordRound, usedToday, addSeconds, limitSeconds, addExtra, week, plural, mins, stn, sts,
-    say, canSpeak, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle,
+    say, canSpeak, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
     reset() { state = DEFAULT(); save(); },
     exportJSON() { return JSON.stringify(state, null, 2); },
     importJSON(txt) { const s = JSON.parse(txt); state = Object.assign(DEFAULT(), s); save(); },

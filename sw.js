@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v1';
+const CACHE = 'bustan-v4';
 const ASSETS = [
   "./app.html",
   "./assets/app.css",
@@ -30,6 +30,7 @@ const ASSETS = [
   "./assets/landing.css",
   "./assets/store.js",
   "./assets/views.js",
+  "./assets/cinema.js",
   "./index.html",
   "./manifest.webmanifest"
 ];

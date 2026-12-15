@@ -28,6 +28,8 @@
     else if (page === 'stories') V.stories();
     else if (page === 'story' && seg[1]) { V.stories(); V.reader(seg[1]); }
     else if (page === 'garden') V.garden();
+    else if (page === 'cinema' && seg[1]) { V.home(); global.Cinema.open(seg[1]); document.querySelectorAll('.nav').forEach((n) => n.remove()); paintSky(); return; }
+    else if (page === 'cinema') V.home(), global.Cinema.list();
     else if (page === 'parent') V.parent();
     else V.home();
     document.querySelectorAll('.nav').forEach((n) => n.remove());
