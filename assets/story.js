@@ -20,6 +20,7 @@
         <img class="story-bg" data-bg alt="" aria-hidden="true" decoding="async">
         <div class="story-plate">
           <img class="story-img" data-img alt="" decoding="async">
+          <video class="story-vid" data-vid playsinline muted loop autoplay preload="auto" aria-hidden="true" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen noremoteplayback"></video>
           <img class="story-sway" data-sway alt="" aria-hidden="true" decoding="async">
         </div>
         <div class="story-fx" aria-hidden="true">
@@ -43,6 +44,7 @@
     document.querySelectorAll('.nav').forEach((n) => n.style.display = 'none');
 
     const imgEl = node.querySelector('[data-img]');
+    const vidEl = node.querySelector('[data-vid]');
     const bgEl = node.querySelector('[data-bg]');
     const swayEl = node.querySelector('[data-sway]');
     const capEl = node.querySelector('[data-cap]');
@@ -75,8 +77,16 @@
     });
     audio.addEventListener('error', () => { if (!done) armFallback(); });
 
+    function stopVid() {
+      if (!vidEl) return;
+      try { vidEl.pause(); } catch (e) {}
+      vidEl.removeAttribute('src');
+      try { vidEl.load(); } catch (e) {}
+      node.classList.remove('has-video');
+    }
+
     function setImg(src) {
-      imgEl.onerror = () => { imgEl.onerror = null; const f = ART + (cur().fallback || 'plate-sky.webp'); imgEl.src = f; bgEl.src = f; swayEl.src = f; };
+      imgEl.onerror = () => { imgEl.onerror = null; const f = ART + (cur().fallback || 'scene-sky-1.webp'); imgEl.src = f; bgEl.src = f; swayEl.src = f; };
       imgEl.onload = () => {
         const portrait = imgEl.naturalHeight > imgEl.naturalWidth * 1.05;
         node.classList.toggle('is-portrait', portrait);
@@ -84,6 +94,20 @@
       imgEl.src = src; bgEl.src = src; swayEl.src = src;
       imgEl.style.objectPosition = cur().pos || '50% 50%';
       swayEl.style.objectPosition = imgEl.style.objectPosition;
+      setClip(src);
+    }
+
+    /* فيديو المشهد: بيتشغّل مالي الشاشة، بدون صوت، والصورة تفضل بوستر ولو الفيديو وقع */
+    function setClip(posterSrc) {
+      stopVid();
+      const clip = cur().clip;
+      if (!clip || !vidEl) return;
+      vidEl.poster = posterSrc;
+      vidEl.onerror = () => { vidEl.onerror = null; stopVid(); };
+      vidEl.src = clip;
+      node.classList.add('has-video');
+      const p = vidEl.play();
+      if (p && p.catch) p.catch(() => {});
     }
 
     function paint() {
@@ -198,6 +222,7 @@
     }
 
     function close() {
+      stopVid();
       clearFallback();
       try { audio.pause(); } catch (e) {}
       node.remove();
