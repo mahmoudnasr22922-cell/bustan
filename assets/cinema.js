@@ -145,6 +145,20 @@
       about: 'سؤال النهاردة، وتجربة تعملها في البيت بكوباية ماية وكشاف.',
       badge: { id: 'sky', name: 'شارة عالم السما' },
       cover: 'plate-sky.webp',
+      story: [
+        { id: 'sky-1', dur: 7.1, fallback: 'plate-sky.webp', pos: '8% 46%', audio: 'ep-sky-1.mp3',
+          line: 'بصّ لفوق شوية. شايف السما؟ زرقا، صح؟ طب ليه زرقا؟' },
+        { id: 'sky-2', dur: 13.4, fallback: 'plate-experiment.webp', pos: '30% 50%', audio: 'ep-sky-2.mp3',
+          line: 'نور الشمس أبيض. بس جواه كل الألوان: أحمر، وبرتقالي، وأصفر، وأخضر، وأزرق.' },
+        { id: 'sky-3', dur: 14.8, fallback: 'plate-experiment.webp', pos: '55% 50%', audio: 'ep-sky-3.mp3',
+          line: 'لما النور يخبط في الهوا، الأزرق بيتنطر في كل حتة أسرع من باقي الألوان. عشان كده لما تبص لفوق، الأزرق هو اللي بيوصلك.' },
+        { id: 'sky-4', dur: 14.2, fallback: 'plate-sunset.webp', pos: '75% 50%', audio: 'ep-sky-4.mp3',
+          line: 'ووقت الغروب، النور بيقطع مسافة أطول. الأزرق بيخلص في السكة، ويفضل الأحمر والبرتقالي. عشان كده الغروب أحمر.' },
+        { id: 'sky-5', dur: 10.4, fallback: 'plate-experiment.webp', pos: '50% 50%', audio: 'ep-sky-5.mp3',
+          line: 'تعالى نجربها في البيت. كوباية مية، ونقطة لبن، وكشاف. شوف الأزرق وهو بيتنطر في المية.' },
+        { id: 'sky-6', dur: 14.2, fallback: 'plate-garden.webp', pos: '46% 50%', audio: 'ep-sky-6.mp3',
+          line: 'شفت؟ الأزرق بيتنطر في المية، والباقي بيعدّي. نفس اللي بيحصل في السما. خد شارتك يا بطل، وروح زّرعها في جنّتك.' },
+      ],
       beats: [
         { kind: 'ask', scene: 'skyDay', ms: 13000, sceneImg: IMG_SKY, imgPos: '5% 50%', line: 'بصّ لفوق. السما زرقا. ليه بقى؟',
           title: 'ليه السما زرقا؟', sub: 'دوس لما تكون جاهز' },
@@ -234,6 +248,7 @@
   function open(id) {
     const ep = EPISODES.find((e) => e.id === id);
     if (!ep) return list();
+    if (ep.story && global.Story) return global.Story.play(ep);
     document.querySelectorAll('.ep').forEach((n) => n.remove());
     const I = global.Games.icon;
     const node = el(`<div class="ep">

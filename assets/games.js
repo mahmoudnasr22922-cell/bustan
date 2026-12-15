@@ -255,6 +255,8 @@
       sound: '<path d="M4 10 h3 l4 -3.5 v11 L7 14 H4z" fill="currentColor"/><path d="M15 9 a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
       clock: '<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7.5 V12 l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
       chev: '<path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      pause: '<rect x="7" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/>',
+      stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.6" fill="currentColor"/>',
     };
     return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${paths[name] || ''}</svg>`;
   }

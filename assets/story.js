@@ -1,0 +1,194 @@
+/* بستان — مشغّل الحلقة المصوّرة: مشهد بصورة وصوت، أكتر من صوت في المشهد، بالترتيب، من غير نت */
+(function (global) {
+  const { ar } = Store;
+  const I = global.Games.icon;
+  const ART = 'assets/art/';
+  const AUD = 'assets/audio/';
+  let live = null;
+
+  const clipsOf = (s) => (Array.isArray(s.audio) ? s.audio : [{ file: s.audio }]);
+
+  function play(ep) {
+    if (live) { try { live.close(); } catch (e) {} }
+    const scenes = ep.story || [];
+    if (!scenes.length) return;
+
+    const node = document.createElement('div');
+    node.className = 'story';
+    node.innerHTML = `
+      <div class="story-stage">
+        <img class="story-bg" data-bg alt="" aria-hidden="true" decoding="async">
+        <img class="story-img" data-img alt="" decoding="async">
+        <div class="story-scrim"></div>
+        <div class="story-top">
+          <button class="round-btn story-x" data-act="close" aria-label="قفل">${I('back')}</button>
+          <span class="story-count" data-count></span>
+        </div>
+        <button class="story-big on" data-big aria-label="شغّل"><span data-bigico>${I('play')}</span></button>
+        <div class="story-cap" data-cap></div>
+        <div class="story-progress"><i data-bar></i></div>
+      </div>
+      <div class="story-bar">
+        <button class="story-ctl" data-act="toggle"><span data-ico>${I('play')}</span><span data-lbl>شغّل الحلقة</span></button>
+        <button class="story-ctl ghost" data-act="stop"><span>${I('stop')}</span><span>إيقاف</span></button>
+      </div>`;
+    document.body.appendChild(node);
+    document.querySelectorAll('.nav').forEach((n) => n.style.display = 'none');
+
+    const imgEl = node.querySelector('[data-img]');
+    const bgEl = node.querySelector('[data-bg]');
+    const capEl = node.querySelector('[data-cap]');
+    const countEl = node.querySelector('[data-count]');
+    const barEl = node.querySelector('[data-bar]');
+    const bigBtn = node.querySelector('[data-big]');
+    const bigIco = node.querySelector('[data-bigico]');
+    const toggleBtn = node.querySelector('[data-act="toggle"]');
+    const toggleIco = toggleBtn.querySelector('[data-ico]');
+    const toggleLbl = toggleBtn.querySelector('[data-lbl]');
+    const audio = new Audio();
+    audio.preload = 'auto';
+    let i = 0, ci = 0, playing = false, done = false, fallback = null;
+    const startedAt = Date.now();
+
+    const cur = () => scenes[i];
+    const clips = () => clipsOf(cur());
+    const clearFallback = () => { if (fallback) { clearTimeout(fallback); fallback = null; } };
+
+    audio.addEventListener('ended', () => {
+      if (done) return;
+      if (ci < clips().length - 1) { ci += 1; loadClip(); playNow(); return; }
+      advance();
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (!audio.duration) return;
+      const n = clips().length;
+      const pct = ((ci + Math.min(1, audio.currentTime / audio.duration)) / n) * 100;
+      barEl.style.width = Math.min(100, pct) + '%';
+    });
+    audio.addEventListener('error', () => { if (!done) armFallback(); });
+
+    function setImg(src) {
+      imgEl.onerror = () => { imgEl.onerror = null; const f = ART + (cur().fallback || 'plate-sky.webp'); imgEl.src = f; bgEl.src = f; };
+      imgEl.src = src; bgEl.src = src;
+      imgEl.style.objectPosition = cur().pos || '50% 50%';
+    }
+
+    function paint() {
+      clearFallback();
+      const s = cur();
+      ci = 0;
+      setImg(ART + 'scene-' + s.id + '.webp');
+      capEl.textContent = s.line;
+      countEl.textContent = ar(i + 1) + ' من ' + ar(scenes.length);
+      barEl.style.width = '0%';
+      audio.pause();
+      loadClip();
+      const n = scenes[i + 1];
+      if (n) { const im = new Image(); im.src = ART + 'scene-' + n.id + '.webp'; }
+    }
+
+    function loadClip() {
+      const c = clips()[ci] || {};
+      audio.pause();
+      audio.src = AUD + (c.file || '');
+      audio.load();
+      const line = c.line || cur().line;
+      if (line) capEl.textContent = line;
+      node.classList.toggle('is-dialog', !!c.who);
+      if (c.who) capEl.setAttribute('data-who', c.who); else capEl.removeAttribute('data-who');
+    }
+
+    function setPlaying(v) {
+      playing = v;
+      bigBtn.classList.toggle('on', v);
+      bigIco.innerHTML = v ? I('pause') : I('play');
+      toggleIco.innerHTML = v ? I('pause') : I('play');
+      toggleLbl.textContent = v ? 'وقّف شوية' : (audio.currentTime > 0 ? 'كمّل' : 'شغّل الحلقة');
+      node.classList.toggle('is-playing', v);
+    }
+
+    function playNow() {
+      clearFallback();
+      done = false;
+      node.classList.remove('done');
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => armFallback());
+      setPlaying(true);
+    }
+
+    function armFallback() {
+      clearFallback();
+      setPlaying(true);
+      const s = cur();
+      const rest = clips().slice(ci).reduce((a, c) => a + (c.dur || s.dur || 7), 0);
+      fallback = setTimeout(() => { if (!done) advance(); }, Math.max(2, rest) * 1000);
+    }
+
+    function advance() {
+      if (done) return;
+      if (i >= scenes.length - 1) return finish();
+      i += 1;
+      paint();
+      playNow();
+    }
+
+    function finish() {
+      done = true;
+      clearFallback();
+      audio.pause();
+      setPlaying(false);
+      bigBtn.classList.add('on');
+      node.classList.add('done');
+      if (ep.badge) Store.awardBadge(ep.badge.id, ep.badge.name);
+      Store.recordRound('cinema', 1, 1, 1, Math.round((Date.now() - startedAt) / 1000));
+      capEl.textContent = 'خلصت الحلقة. شارتك وصلت، وروح زّرعها في جنّتك.';
+      capEl.removeAttribute('data-who');
+      toggleIco.innerHTML = I('play');
+      toggleLbl.textContent = 'من الأول';
+      barEl.style.width = '100%';
+    }
+
+    function toggle() {
+      if (done) return restart();
+      if (playing) { audio.pause(); clearFallback(); setPlaying(false); return; }
+      playNow();
+    }
+
+    function restart() { i = 0; paint(); playNow(); }
+
+    function stop() {
+      clearFallback();
+      audio.pause();
+      try { audio.currentTime = 0; } catch (e) {}
+      i = 0; done = false;
+      node.classList.remove('done');
+      paint();
+      setPlaying(false);
+      toggleIco.innerHTML = I('play');
+      toggleLbl.textContent = 'شغّل الحلقة';
+    }
+
+    function close() {
+      clearFallback();
+      try { audio.pause(); } catch (e) {}
+      node.remove();
+      live = null;
+      document.querySelectorAll('.nav').forEach((n) => n.style.display = '');
+    }
+
+    bigBtn.onclick = (e) => { e.stopPropagation(); if (done) restart(); else toggle(); };
+    toggleBtn.onclick = (e) => { e.stopPropagation(); toggle(); };
+    node.querySelector('[data-act="stop"]').onclick = (e) => { e.stopPropagation(); stop(); };
+    node.querySelector('[data-act="close"]').onclick = (e) => { e.stopPropagation(); close(); };
+    node.querySelector('.story-stage').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      if (done) restart(); else toggle();
+    });
+
+    live = { close };
+    paint();
+    setPlaying(false);
+  }
+
+  global.Story = { play };
+})(window);
