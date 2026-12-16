@@ -304,20 +304,24 @@
   global.addEventListener('afterprint', () => { document.body.classList.remove('cert-printing'); });
 
   /* ================= ربط مع الشاشات الموجودة ================= */
-  const origDashboard = V.dashboard;
-  V.dashboard = function () {
-    origDashboard.apply(V, arguments);
-    style();
+  function injectCard() {
     const v = view(); if (!v) return;
+    if (!v.querySelector('[data-sess]')) return;
+    if (v.querySelector('[data-pbcard]')) return;
     const top = v.querySelector('.topbar');
-    const card = el('<button class="pb-card" style="width:100%;text-align:right;display:flex;align-items:center;gap:12px;border:1px solid var(--line);cursor:pointer">' +
-      '<span style="width:44px;height:44px;border-radius:14px;background:#E7F1E9;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F6B4F" stroke-width="2" stroke-linecap="round"><path d="M6 3.5h9l3.5 3.5v13.5h-12.5z"/><path d="M9 11h6M9 14.5h6M9 7.5h3"/></svg></span>' +
+    const card = el('<button class="pb-card" data-pbcard="1" style="width:100%;text-align:right;display:flex;align-items:center;gap:12px;border:1px solid var(--line);cursor:pointer">' +
+      '<span style="width:44px;height:44px;border-radius:14px;background:#E7F1E9;display:grid;place-items:center;flex:0 0 auto">' +
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F6B4F" stroke-width="2" stroke-linecap="round"><path d="M6 3.5h9l3.5 3.5v13.5h-12.5z"/><path d="M9 11h6M9 14.5h6M9 7.5h3"/></svg></span>' +
       '<span style="flex:1"><b style="font-family:var(--display);font-size:1rem;display:block">لوحة الأهل</b>' +
       '<small style="color:var(--muted);font-size:.78rem">اليوم، والسجل، واهتماماته، ومهارات بتكبر</small></span>' +
       '<span style="color:var(--muted)">‹</span></button>');
     card.onclick = () => board();
-    if (top && top.nextSibling) v.insertBefore(card, top.nextSibling); else v.insertBefore(card, v.firstChild);
-  };
+    if (top && top.parentElement === v) v.insertBefore(card, top.nextSibling); else v.insertBefore(card, v.firstChild);
+  }
+  try {
+    new MutationObserver(() => injectCard()).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+  setTimeout(injectCard, 120);
 
   const origGarden = V.garden;
   V.garden = function () {
