@@ -48,6 +48,12 @@
     '.pb-certbtn{margin-top:6px;border:1px dashed var(--line);background:#fff;border-radius:14px;padding:8px 12px;font-family:var(--body);font-size:.8rem;color:var(--green);cursor:pointer;width:100%}',
     '.pb-int{display:flex;align-items:center;gap:10px;margin-bottom:10px}',
     '.pb-int .n{width:22px;height:22px;border-radius:8px;background:#FFF3DE;color:#8A6A3A;display:grid;place-items:center;font-size:.75rem;flex:0 0 auto}',
+    '.pb-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 16px;margin:0 0 12px;font-family:var(--body);cursor:pointer}',
+    '.pb-entry .ic{width:44px;height:44px;flex:0 0 auto;border-radius:14px;background:#E7F1E9;display:flex;align-items:center;justify-content:center}',
+    '.pb-entry .tx{flex:1 1 auto;min-width:0;display:block}',
+    '.pb-entry .tx b{display:block;font-family:var(--display);font-size:1rem;font-weight:700;line-height:1.5;color:var(--ink)}',
+    '.pb-entry .tx small{display:block;font-size:.78rem;font-weight:400;line-height:1.5;color:var(--muted)}',
+    '.pb-entry .ar{flex:0 0 auto;color:var(--muted);font-size:1.1rem;line-height:1}',
     '.pb-empty{color:var(--muted);font-size:.86rem;line-height:1.7}',
     '.pb-note{color:var(--muted);font-size:.76rem;line-height:1.6;margin:6px 0 0}',
     /* ---- الشهادة ---- */
@@ -312,12 +318,10 @@
     if (!v.querySelector('[data-sess]')) return;
     if (v.querySelector('[data-pbcard]')) return;
     const top = v.querySelector('.topbar');
-    const card = el('<button class="pb-card" data-pbcard="1" style="width:100%;text-align:right;display:flex;align-items:center;gap:12px;border:1px solid var(--line);cursor:pointer">' +
-      '<span style="width:44px;height:44px;border-radius:14px;background:#E7F1E9;display:grid;place-items:center;flex:0 0 auto">' +
-      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F6B4F" stroke-width="2" stroke-linecap="round"><path d="M6 3.5h9l3.5 3.5v13.5h-12.5z"/><path d="M9 11h6M9 14.5h6M9 7.5h3"/></svg></span>' +
-      '<span style="flex:1"><b style="font-family:var(--display);font-size:1rem;display:block">لوحة الأهل</b>' +
-      '<small style="color:var(--muted);font-size:.78rem">اليوم، والسجل، واهتماماته، ومهارات بتكبر</small></span>' +
-      '<span style="color:var(--muted)">‹</span></button>');
+    const card = el('<button type="button" class="pb-entry" data-pbcard="1">' +
+      '<span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F6B4F" stroke-width="2" stroke-linecap="round"><path d="M6 3.5h9l3.5 3.5v13.5h-12.5z"/><path d="M9 11h6M9 14.5h6M9 7.5h3"/></svg></span>' +
+      '<span class="tx"><b>لوحة الأهل</b><small>اليوم، والسجل، واهتماماته، ومهارات بتكبر</small></span>' +
+      '<span class="ar">\u2039</span></button>');
     card.onclick = () => board();
     if (top && top.parentElement === v) v.insertBefore(card, top.nextSibling); else v.insertBefore(card, v.firstChild);
   }
