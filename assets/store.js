@@ -28,6 +28,7 @@
     log: [],        // { d, childId, skill, sec, stars, correct, wrong, at }
     badges: {},     // childId -> [{ id, name, at }]
     usage: {},      // childId -> { 'YYYY-MM-DD': seconds }
+    lessons: {},    // childId -> { skill -> { lessonId: stars } }
     createdAt: Date.now(),
   });
 
@@ -60,6 +61,36 @@
     const p = state.progress[childId];
     if (!p[skill]) p[skill] = { station: 0, stars: 0, correct: 0, wrong: 0 };
     return p[skill];
+  }
+
+  /* ---------- الحي حسب العمر ---------- */
+  function bandOf(age) {
+    const B = (global.CONTENT && global.CONTENT.AGE_BANDS) || [];
+    return B.find((b) => b.years.indexOf(+age) >= 0) || B[1] || null;
+  }
+  function band() { const c = child(); return c ? bandOf(c.age) : null; }
+
+  /* ---------- مسار التعلّم: الدروس اللي خلصها ---------- */
+  function lessonProg(childId, skill) {
+    state.lessons = state.lessons || {};
+    state.lessons[childId] = state.lessons[childId] || {};
+    const p = state.lessons[childId];
+    p[skill] = p[skill] || {};
+    return p[skill];
+  }
+  function lessonsDone(childId, skill) {
+    const id = childId || (child() || {}).id; if (!id) return 0;
+    return Object.keys(lessonProg(id, skill)).length;
+  }
+  function markLesson(skill, lessonId, stars) {
+    const c = child(); if (!c) return false;
+    const p = lessonProg(c.id, skill);
+    const fresh = !p[lessonId];
+    p[lessonId] = Math.max(p[lessonId] || 0, stars || 3);
+    state.log.push({ d: dayKey(), childId: c.id, skill, sec: 0, stars: fresh ? 1 : 0, correct: 1, wrong: 0, lesson: lessonId, at: Date.now() });
+    if (state.log.length > 2000) state.log = state.log.slice(-1500);
+    save();
+    return fresh;
   }
 
   /* ---------- نتائج ---------- */
@@ -263,7 +294,8 @@
   }
 
   global.Store = {
-    get state() { return state; }, save, child, addChild, setActive, prog,
+    get state() { return state; }, save, child, addChild, setActive, prog, band, bandOf,
+    lessonProg, lessonsDone, markLesson,
     recordRound, usedToday, addSeconds, limitSeconds, addExtra, week, plural, mins, stn, sts,
     say, stopSay, canSpeak, voiceInfo, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
     REC_QUESTIONS, recQ, hasRecovery, setRecovery, checkRecovery, recLocked, recFail, recClear,

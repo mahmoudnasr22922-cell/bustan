@@ -8,7 +8,7 @@
 
   const PLANT_ART = (skill, scale) => {
     const a = { letters: A.flower(skill.color), numbers: A.leaf(skill.color), colors: A.butterfly(),
-      shapes: A.star(skill.color), patterns: A.drop(), memory: A.heart(skill.color) }[skill.id];
+      shapes: A.star(skill.color), patterns: A.drop(), memory: A.heart(skill.color), code: A.seed() }[skill.id];
     return `<span style="display:block;width:${scale}px;height:${scale}px">${A.ico('skill-' + skill.id, a)}</span>`;
   };
 
@@ -51,12 +51,13 @@
     const c = Store.child();
     if (!c) return welcome();
     const w = Store.week();
+    const band = Store.band ? Store.band() : null;
     const next = nextMission();
     const used = Store.usedToday(), lim = Store.limitSeconds();
     const left = Math.max(0, lim - used);
     view().innerHTML = `
       <div class="topbar">
-        <div class="hello">أهلاً يا ${esc(c.name)}<small>${left > 60 ? `فاضلك ${ar(Math.round(left / 60))} دقيقة في البستان` : 'الوقت خلص تقريبًا'}</small></div>
+        <div class="hello">أهلاً يا ${esc(c.name)}<small>${left > 60 ? `فاضلك ${ar(Math.round(left / 60))} دقيقة في البستان` : 'الوقت خلص تقريبًا'}${band ? ' · ' + esc(band.name) + ' ' + esc(band.age) : ''}</small></div>
         <div class="avatar-bird">${A.birdImg('wave')}</div>
       </div>
 
@@ -69,11 +70,12 @@
 
       <div class="section-title">أركان البستان</div>
       <div class="tiles">
-        <button class="tile" data-go="#/play"><div class="art">${A.ico('play', A.flower('#E4713C'))}</div><b>العب</b><small>6 مهارات، محطات قصيرة</small></button>
-        <button class="tile" data-go="#/stories"><div class="art">${A.ico('stories', A.moon())}</div><b>حكايات</b><small>قبل النوم، بصوت هادي</small></button>
+        <button class="tile" data-go="#/play"><div class="art">${A.ico('play', A.flower('#E4713C'))}</div><b>العب</b><small>${ar(C.SKILLS.length)} مهارات، محطات قصيرة</small></button>
+        <button class="tile" data-go="#/learn"><div class="art">${A.ico('learn', A.star('#F5B93B'))}</div><b>تعلّم</b><small>دروس صغيرة قبل اللعب</small></button>
+        <button class="tile" data-go="#/stories"><div class="art">${A.ico('stories', A.moon())}</div><b>حكايات</b><small>${ar(C.STORIES.length)} حكايات قبل النوم</small></button>
         <button class="tile" data-go="#/garden"><div class="art">${A.ico('garden', A.leaf('#3E9B4F'))}</div><b>جنّتي</b><small>${stn(w.stations)} · ${sts(w.stars)}</small></button>
+        <button class="tile" data-go="#/cinema"><div class="art">${A.ico('cinema', A.sun())}</div><b>سينما</b><small>حلقة قصيرة، وتسأل، وتجرّب</small></button>
         <button class="tile" data-go="#/parent"><div class="art">${A.ico('parent', A.house())}</div><b>بابا وماما</b><small>الوقت والتقرير</small></button>
-        <button class="tile wide-tile" data-go="#/cinema"><b>سينما</b><small>حلقة قصيرة، وتسأل، وتجرّب</small></button>
       </div>
 
       <div class="note" style="margin-top:16px">
@@ -107,7 +109,10 @@
   /* ================= قائمة المهارات ================= */
   function playList() {
     const c = Store.child();
-    const rows = C.SKILLS.map((s) => {
+    const band = Store.band ? Store.band() : null;
+    const ids = band ? band.skills : C.SKILLS.map((s) => s.id);
+    const list = ids.map((id) => C.SKILLS.find((s) => s.id === id)).filter(Boolean);
+    const rows = list.map((s) => {
       const p = Store.prog(c.id, s.id);
       const pct = Math.min(100, Math.round((p.station / s.stations) * 100));
       return `<button class="skill-row" data-skill="${s.id}">
@@ -120,8 +125,15 @@
         <span class="chev">${I('chev')}</span>
       </button>`;
     }).join('');
+    const bands = C.AGE_BANDS.map((b) => `<div class="band-card${band && band.id === b.id ? ' on' : ''}">
+        <b>${esc(b.name)}</b><small>${esc(b.age)} سنة</small>
+        <span>${esc(b.line)}</span>
+        ${band && band.id === b.id ? '<i class="pill new">عمر طفلك</i>' : ''}</div>`).join('');
     view().innerHTML = `
-      <div class="topbar"><div class="hello">العب واتعلّم<small>كل لعبة 5 أسئلة قصيرة، والصعوبة بتكبر لوحدها</small></div></div>
+      <div class="topbar"><div class="hello">العب واتعلّم<small>كل لعبة 5 أسئلة قصيرة، والصعوبة بتكبر مع المحطة</small></div></div>
+      <div class="section-title">ألعاب لكل عمر <span>${band ? 'طفلك في ' + esc(band.name) : ''}</span></div>
+      <div class="band-strip">${bands}</div>
+      <div class="section-title">المهارات <span>مرتبة على عمر ${esc(c.name)}</span></div>
       ${rows}
       <div class="note" style="margin-top:6px">مفيش خسارة ولا وقت بيضيع: كل محطة بتتحسب، ولو غلط بنعيد بهدوء.</div>`;
     wire();

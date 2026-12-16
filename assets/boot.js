@@ -4,11 +4,34 @@
   const V = global.Views, A = global.ART, I = global.Games.icon;
   const root = () => document.getElementById('view');
   let tick = null, warned = false, slept = false;
+  let deferredInstall = null;
+
+  /* ---------- تثبيت على الشاشة الرئيسية ---------- */
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; try { installCard(); } catch (err) {} });
+  window.addEventListener('appinstalled', () => { deferredInstall = null; const c = document.querySelector('.install-card'); if (c) c.remove(); });
+  function installOff() { try { return localStorage.getItem('bustan.install') === 'off'; } catch (e) { return true; } }
+  function installCard() {
+    if (!deferredInstall || installOff()) return;
+    if ((location.hash.replace(/^#\/?/, '').split('/')[0] || 'home') !== 'home') return;
+    if (document.querySelector('.install-card')) return;
+    const v = document.getElementById('view');
+    if (!v) return;
+    const card = el(`<div class="install-card">
+      <div><b>ثبّت بستان على الشاشة</b><small>يفتح زي التطبيقات، ويشتغل من غير نت بعد أول مرة.</small></div>
+      <div class="row"><button class="btn green sm" data-act="install">ثبّت</button><button class="btn ghost sm" data-act="later">مش دلوقتي</button></div></div>`);
+    v.insertBefore(card, v.firstChild);
+    card.querySelector('[data-act="install"]').onclick = async () => {
+      const p = deferredInstall; deferredInstall = null; card.remove();
+      try { p.prompt(); await p.userChoice; } catch (e) {}
+    };
+    card.querySelector('[data-act="later"]').onclick = () => { try { localStorage.setItem('bustan.install', 'off'); } catch (e) {} card.remove(); };
+  }
 
   function nav(active) {
     const items = [
       { id: 'home', label: 'البيت', icon: 'home', href: '#/home' },
       { id: 'play', label: 'العب', icon: 'play', href: '#/play' },
+      { id: 'learn', label: 'تعلّم', icon: 'learn', href: '#/learn' },
       { id: 'stories', label: 'حكايات', icon: 'book', href: '#/stories' },
       { id: 'garden', label: 'جنّتي', icon: 'leaf', href: '#/garden' },
     ];
@@ -23,6 +46,9 @@
     document.querySelectorAll('.reader').forEach((r) => r.remove());
     if (page === 'welcome') { V.welcome(); document.querySelectorAll('.nav').forEach((n) => n.remove()); return; }
     if (page === 'home') V.home();
+    else if (page === 'learn' && seg[1]) { global.Learn.skill(seg[1]); }
+    else if (page === 'learn') global.Learn.list();
+    else if (page === 'lesson' && seg[1] && seg[2] !== undefined) { global.Learn.lesson(seg[1], +seg[2]); document.querySelectorAll('.nav').forEach((n) => n.remove()); paintSky(); return; }
     else if (page === 'play' && seg[1]) { global.Games.start(seg[1], () => { location.hash = '#/play'; }); document.querySelectorAll('.nav').forEach((n) => n.remove()); paintSky(); return; }
     else if (page === 'play') V.playList();
     else if (page === 'stories') V.stories();
@@ -40,6 +66,7 @@
       location.hash = b.dataset.nav;
     });
     paintSky();
+    try { installCard(); } catch (e) {}
   }
 
   /* ---------- شريط السماء ---------- */

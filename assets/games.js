@@ -5,7 +5,9 @@
   const A = global.ART;
 
   const SK = (id) => C.SKILLS.find((s) => s.id === id);
-  const levelOf = (station) => Math.min(4, 1 + Math.floor(station / 4));
+  /* سِكة الصعوبة بتتظبط على عمر الطفل: البراعم أسهل، النجوم أصعب */
+  const bandOffset = () => { const b = Store.band ? Store.band() : null; return b ? (b.offset || 0) : 0; };
+  const levelOf = (station) => Math.min(4, Math.max(1, 1 + Math.floor(station / 4) + bandOffset()));
 
   /* ---------- مولّدات الأسئلة ---------- */
   function qLetters(station) {
@@ -96,7 +98,33 @@
     };
   }
 
-  const QGEN = { letters: qLetters, numbers: qNumbers, colors: qColors, shapes: qShapes, patterns: qPatterns };
+  /* برمجة وعلوم: الخطوات بالترتيب، والسبب والنتيجة */
+  function qCode(station) {
+    const lvl = levelOf(station);
+    if (Math.random() < .55) {
+      const seq = pick(C.SEQUENCES);
+      const at = Math.min(seq.steps.length - 1, lvl >= 3 ? 2 : 1);
+      const target = seq.steps[at];
+      const others = shuffle(C.SEQUENCES.map((x) => x.steps[at]).filter((v) => v !== target));
+      while (others.length < 2) others.push(pick(['ورقة', 'حجر', 'قلم']));
+      const uniq = [...new Set(others)].slice(0, 2);
+      return {
+        prompt: 'إيه اللي جاي بعد كده؟',
+        helper: seq.steps.slice(0, at).join(' ← '),
+        speak: 'إيه اللي جاي بعد كده',
+        options: shuffle([target, ...uniq]).map((v) => ({ html: `<span style="font-size:1.05rem">${esc(v)}</span>`, correct: v === target })),
+      };
+    }
+    const s = pick(C.SCIENCE);
+    return {
+      prompt: s.q,
+      helper: 'فكّر شوية وجاوب',
+      speak: s.q,
+      options: shuffle([s.right, ...s.wrong]).map((v) => ({ html: `<span style="font-size:1rem">${esc(v)}</span>`, correct: v === s.right })),
+    };
+  }
+
+  const QGEN = { letters: qLetters, numbers: qNumbers, colors: qColors, shapes: qShapes, patterns: qPatterns, code: qCode };
 
   /* ---------- واجهة اللعب ---------- */
   let round = null;
@@ -191,7 +219,7 @@
 
   /* ---------- لعبة الذاكرة ---------- */
   function startMemory(skill, station, onDone) {
-    const pairs = station < 4 ? 3 : station < 8 ? 4 : 6;
+    const pairs = Math.max(2, Math.min(8, (station < 4 ? 3 : station < 8 ? 4 : 6) + bandOffset()));
     const symbols = shuffle(PAT_SYMBOLS).slice(0, pairs);
     const deck = shuffle([...symbols, ...symbols]).map((s, i) => ({ s, id: i }));
     let open = [], found = 0, moves = 0, locked = false;
@@ -255,6 +283,7 @@
       sound: '<path d="M4 10 h3 l4 -3.5 v11 L7 14 H4z" fill="currentColor"/><path d="M15 9 a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
       clock: '<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7.5 V12 l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
       chev: '<path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      learn: '<path d="M12 3 L14.6 9.2 21 9.8 16.2 14 17.7 20.2 12 16.8 6.3 20.2 7.8 14 3 9.8 9.4 9.2 Z" fill="currentColor"/>',
       pause: '<rect x="7" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/>',
       stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.6" fill="currentColor"/>',
       film: '<rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 5 v14 M16 5 v14 M3 9.5 h5 M3 14.5 h5 M16 9.5 h5 M16 14.5 h5" stroke="currentColor" stroke-width="1.7" fill="none"/>',
