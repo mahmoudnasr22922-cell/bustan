@@ -243,6 +243,12 @@
     speakFallback(text);
   }
   const canSpeak = () => !!((global.VOICE && global.VOICE.count) || 'speechSynthesis' in window);
+  const voiceInfo = () => ({
+    clips: (global.VOICE && global.VOICE.count) || 0,
+    src: clipEl ? clipEl.src : '',
+    playing: !!clipEl && !clipEl.paused && clipEl.currentTime > 0,
+    t: clipEl ? clipEl.currentTime : 0,
+  });
 
   /* ---------- مساعدات ---------- */
   function toast(msg, ms = 2600) {
@@ -259,7 +265,7 @@
   global.Store = {
     get state() { return state; }, save, child, addChild, setActive, prog,
     recordRound, usedToday, addSeconds, limitSeconds, addExtra, week, plural, mins, stn, sts,
-    say, stopSay, canSpeak, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
+    say, stopSay, canSpeak, voiceInfo, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
     REC_QUESTIONS, recQ, hasRecovery, setRecovery, checkRecovery, recLocked, recFail, recClear,
     reset() { state = DEFAULT(); save(); },
     exportJSON() { return JSON.stringify(state, null, 2); },
