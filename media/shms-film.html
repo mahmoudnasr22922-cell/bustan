@@ -24,14 +24,18 @@
   .pane.in{opacity:1}
   .pane .still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}
   .pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;background:transparent}
-  .pane.noposter{background:
-      radial-gradient(120% 60% at 50% 40%,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 60%),
-      linear-gradient(180deg,#DCEBF4 0%,#EDF4F8 52%,#F7EEDC 100%)}
-  .pane.noposter .still{display:none}
-  .pane .num{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-    font-family:var(--display);font-weight:500;font-size:.95rem;color:#7E918A;letter-spacing:.04em}
-  .pane .num::before{content:'';width:34px;height:2px;border-radius:2px;background:#C6D6CF;opacity:.85}
-  .pane.noposter .num{display:flex}
+  /* مشهد لسه ماجاش: صورة المشهد مضببة شوية، ونص صغير في النص */
+  .pane.pending{background:radial-gradient(120% 80% at 50% 42%,#F1E4C9 0%,#DFD2B8 55%,#D3C6AE 100%)}
+  .pane.nostill{background-image:url('shms/soft.webp');background-size:cover;background-position:50% 45%;background-repeat:no-repeat}
+  .pane.pending .still{object-fit:cover;object-position:50% 45%;filter:blur(12px) saturate(.95) brightness(.9);transform:scale(1.06)}
+  .pane.nostill .still{opacity:0}
+  .pane.pending::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% 45%,rgba(14,26,36,.16) 0%,rgba(14,26,36,.5) 100%)}
+  .pane .num{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    font-family:var(--display);font-weight:600;font-size:.9rem;color:#FFF8EA;letter-spacing:.08em;
+    text-shadow:0 2px 12px rgba(8,18,26,.75);z-index:2}
+  .pane .num::before{content:'';width:30px;height:2px;border-radius:2px;background:rgba(255,248,234,.75)}
+  .pane.pending .num{display:flex}
   .vignette{position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(120% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.35) 100%)}
 
@@ -239,11 +243,14 @@
     var vid = pane.querySelector('video'), img = pane.querySelector('.still'), num = pane.querySelector('.num');
 
     num.textContent = 'مشهد ' + arNum(i + 1);
-    pane.classList.remove('noposter');
-    img.onerror = function(){ pane.classList.add('noposter'); };
+    pane.classList.remove('pending');
+    pane.classList.remove('nostill');
+    img.onerror = function(){ pane.classList.add('nostill'); };
+    img.onload = function(){ pane.classList.remove('nostill'); };
     img.src = STILL(i);
 
-    vid.onerror = function(){ vid.style.display = 'none'; };
+    vid.onerror = function(){ vid.style.display = 'none'; pane.classList.add('pending'); };
+    vid.onloadeddata = function(){ pane.classList.remove('pending'); };
     vid.style.display = '';
     if (vid.dataset.i !== String(i)) {
       vid.dataset.i = String(i);
@@ -403,7 +410,7 @@
       return {
         i: st.i, playing: st.playing, begun: st.begun, elapsed: +st.elapsed.toFixed(2),
         video: { src: (v.currentSrc||'').split('/').slice(-2).join('/'), t: +v.currentTime.toFixed(2), paused: v.paused, w: v.videoWidth, h: v.videoHeight, hidden: v.style.display === 'none' },
-        still: { src: pane.querySelector('.still').src.split('/').slice(-2).join('/'), ok: pane.querySelector('.still').naturalWidth > 0, noposter: pane.classList.contains('noposter') },
+        still: { src: pane.querySelector('.still').src.split('/').slice(-2).join('/'), ok: pane.querySelector('.still').naturalWidth > 0, pending: pane.classList.contains('pending'), nostill: pane.classList.contains('nostill') },
         voice: a ? { src: a.currentSrc.split('/').slice(-2).join('/'), t: +a.currentTime.toFixed(2), paused: a.paused, dur: +(a.duration||0).toFixed(2) } : null,
         music: { paused: music.paused, vol: +music.volume.toFixed(3), t: +music.currentTime.toFixed(2), dur: +(music.duration||0).toFixed(1) },
         dots: [].map.call(dotsBox.children, function(d){ return d.className.replace('dot','').trim() || '-'; })
