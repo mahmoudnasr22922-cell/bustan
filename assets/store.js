@@ -212,16 +212,8 @@
   function recClear() { recSave({}); }
 
   /* ---------- الصوت ---------- */
-  /* كل اللي التطبيق بيقوله بيتشغّل من ملف mp3 مسجّل (assets/voice.js)،
-     وصوت المتصفح احتياطي بس لو الملف مش موجود. */
-  let voice = null;
-  function pickVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    const vs = speechSynthesis.getVoices();
-    voice = vs.find((v) => /ar[-_]EG/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null;
-    return voice;
-  }
-  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  /* كل اللي التطبيق بيقوله بيتشغّل من ملف mp3 مسجّل (assets/voice.js).
+     صوت المتصفح ممنوع تمامًا: لو مفيش مقطع، بنسكت — لأن صوت المتصفح بينطق العربي غلط. */
 
   const SILENT = 'data:audio/wav;base64,UklGRqQCAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYACAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
   let clipEl = null, unlocked = false;
@@ -241,30 +233,18 @@
 
   function stopSay() {
     try { if (clipEl) clipEl.pause(); } catch (e) {}
-    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
   }
   function playClip(src, text) {
     const a = audioEl(); if (!a) return false;
     try {
       a.pause();
-      a.onerror = () => { if (text) speakFallback(text); };
+      a.onerror = () => {}; /* الملف مش موجود؟ بنسكت، مش بننطق بصوت المتصفح */
       a.src = src;
       try { a.currentTime = 0; } catch (e) {}
       const p = a.play();
       if (p && p.catch) p.catch(() => {});
       return true;
     } catch (e) { return false; }
-  }
-  function speakFallback(text) {
-    if (!('speechSynthesis' in window)) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ar-EG'; u.rate = .86; u.pitch = 1.05;
-      if (!voice) pickVoice();
-      if (voice) u.voice = voice;
-      speechSynthesis.speak(u);
-    } catch (e) {}
   }
   function say(text) {
     if (!state.settings.sound) return;
@@ -273,7 +253,7 @@
     if (clip) playClip(clip, text);
     /* مفيش مقطع مسجّل؟ بنسكت. صوت المتصفح ممنوع في بستان: بينطق العربي غلط. */
   }
-  const canSpeak = () => !!((global.VOICE && global.VOICE.count) || 'speechSynthesis' in window);
+  const canSpeak = () => !!(global.VOICE && global.VOICE.count);
   const voiceInfo = () => ({
     clips: (global.VOICE && global.VOICE.count) || 0,
     src: clipEl ? clipEl.src : '',
