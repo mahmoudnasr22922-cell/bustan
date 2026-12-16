@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v31';
+const CACHE = 'bustan-v32';
 const ASSETS = [
   "./assets/art/bird-wave.webp",
   "./assets/art/bird-think.webp",
@@ -29,6 +29,7 @@ const ASSETS = [
   "./assets/art/scene-sky-5.webp",
   "./assets/art/scene-sky-6.webp",
   "./assets/audio/say/B01.mp3",
+  "./assets/audio/say/U01.mp3",
   "./assets/audio/say/C01.mp3",
   "./assets/audio/say/C02.mp3",
   "./assets/audio/say/C03.mp3",
@@ -152,13 +153,13 @@ const ASSETS = [
   "./assets/fonts/plex-700-ar.woff2",
   "./assets/fonts/plex-700-lat.woff2",
   "./assets/fonts/plex.css",
-  "./assets/games.js?v=2",
-  "./assets/learn.js?v=1",
+  "./assets/games.js?v=3",
+  "./assets/learn.js?v=2",
   "./assets/icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/landing.css",
-  "./assets/voice.js?v=1",
+  "./assets/voice.js?v=2",
   "./assets/store.js?v=3",
   "./assets/views.js?v=3",
   "./assets/cinema.js?v=2",

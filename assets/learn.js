@@ -8,6 +8,11 @@
   const lessonsOf = (id) => (C.LESSONS && C.LESSONS[id]) || [];
   const KIND = { letters: 'حروف', numbers: 'أرقام', colors: 'ألوان', shapes: 'أشكال' };
 
+  /* كل كلام الدروس لازم يطلع من مقطع مسجّل (assets/audio/say). لو مفيش مقطع، بنسكت
+     بدل ما صوت المتصفح ينطق غلط. */
+  const hasClip = (t) => !!(t && global.VOICE && global.VOICE.has && global.VOICE.has(t));
+  const speakClip = (t) => { if (hasClip(t) && Store.state.settings.sound) Store.say(t); };
+
   /* ---------- رسم الدرس ---------- */
   function bigArt(skillId, l) {
     if (skillId === 'letters') {
@@ -29,8 +34,8 @@
       const others = shuffle(C.LETTERS.filter((x) => x.l !== l.big)).slice(0, 2);
       const opts = shuffle([{ l: l.big }, ...others.map((o) => ({ l: o.l }))]);
       return {
-        prompt: `فين حرف «${l.big}»؟`,
-        speak: `فين حرف ${l.title.replace('حرف ', '')}`,
+        prompt: `أي حرف تبدأ بيه كلمة «${l.word}»؟`,
+        speak: l.word,
         options: opts.map((o) => ({ html: `<span class="ch-sm">${esc(o.l)}</span>`, correct: o.l === l.big })),
       };
     }
@@ -40,7 +45,7 @@
       while (set.size < 3) { const d = n + (Math.random() < .5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2)); if (d >= 1 && d <= 10) set.add(d); }
       return {
         prompt: 'كام واحدة في الصورة؟',
-        speak: 'كام واحدة في الصورة',
+        speak: 'عدّهم بصوت عالي',
         countRow: Array.from({ length: n }, (_, i) => A.flower(['#E4713C', '#8B5FB0', '#C2456B'][i % 3])).join(''),
         options: shuffle([...set]).map((v) => ({ html: `<span class="ch-sm">${ar(v)}</span>`, correct: v === n })),
       };
@@ -129,6 +134,14 @@
     let phase = 'teach', qi = 0, correct = 0, qs = [];
     const total = 3;
 
+    /* إيه اللي بيتقال في شاشة التعلّم: الحروف بتقول الكلمة (مقطع مسجّل)،
+       الأرقام بتقول «عدّهم بصوت عالي»، والألوان والأشكال صوتها في سؤال المحاولة */
+    function sayText() {
+      if (id === 'letters') return l.word;
+      if (id === 'numbers') return 'عدّهم بصوت عالي';
+      return null;
+    }
+
     function head() {
       const dots = Array.from({ length: total }, (_, i) => `<i class="${phase === 'teach' ? '' : i < qi ? 'done' : i === qi ? 'now' : ''}"></i>`).join('');
       return `<div class="play-head">
@@ -143,13 +156,14 @@
         <div class="helper">${id === 'letters' ? 'زي كلمة «' + esc(l.word) + '»' : 'شوفه كويس، وبعدين نجرب'}</div>
         ${bigArt(id, l)}
         <div style="display:grid;gap:10px;margin-top:auto;padding-top:14px">
-          <button class="btn ghost wide" data-act="hear">${I('sound')} اسمع تاني</button>
+          ${hasClip(sayText()) ? `<button class="btn ghost wide" data-act="hear">${I('sound')} اسمع تاني</button>` : ''}
           <button class="btn green wide" data-act="go">فهمت، جرّب</button>
         </div></div></div>`;
       view().querySelector('[data-act="quit"]').onclick = () => (location.hash = '#/learn/' + id);
-      view().querySelector('[data-act="hear"]').onclick = () => Store.say(l.say);
+      const hear = view().querySelector('[data-act="hear"]');
+      if (hear) hear.onclick = () => speakClip(sayText());
       view().querySelector('[data-act="go"]').onclick = () => { phase = 'check'; qs = [checkQ(id, l), checkQ(id, l), checkQ(id, l)]; paintQ(); };
-      Store.say(l.say);
+      speakClip(sayText());
     }
 
     function paintQ() {
@@ -162,7 +176,7 @@
         <div class="feedback" data-fb></div></div></div>`;
       view().querySelector('[data-act="quit"]').onclick = () => (location.hash = '#/learn/' + id);
       view().querySelectorAll('.opt').forEach((b) => b.onclick = () => answer(+b.dataset.i, b));
-      if (q.speak && Store.state.settings.sound) setTimeout(() => Store.say(q.speak), 220);
+      if (q.speak) setTimeout(() => speakClip(q.speak), 220);
     }
 
     function answer(i, btn) {
@@ -205,7 +219,7 @@
       view().querySelector('[data-act="back"]').onclick = () => (location.hash = '#/learn/' + id);
       const nx = view().querySelector('[data-act="next"]');
       if (nx) nx.onclick = () => (location.hash = `#/lesson/${id}/${idx + 1}`);
-      Store.say(fresh ? 'برافو عليك، درس جديد خلص' : 'تمام، راجعناه تاني');
+      speakClip(fresh ? 'برافو عليك' : 'خلّصنا، تعالى نجرب تاني');
     }
 
     teach();
