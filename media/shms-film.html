@@ -12,17 +12,18 @@
   :root{ --sky-a:#8FCBEA; --sky-b:#CFE9F7; --sky-c:#F7E9C9; --sun:#F5B93B; }
   html,body{height:100%;margin:0;background:#0e1a24}
   body{overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}
-  .stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,var(--sky-a) 0%,var(--sky-b) 55%,var(--sky-c) 100%)}
-  .cloud{position:absolute;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,0));border-radius:50%;pointer-events:none}
+  .stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#14303F 0%,#0E1A24 100%)}
+  .stage.playing .cloud{opacity:0;transition:opacity .5s ease}
+  .cloud{transition:opacity .5s ease;position:absolute;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,0));border-radius:50%;pointer-events:none}
   .cloud.c1{width:220px;height:110px;top:9%;right:-40px;opacity:.85}
   .cloud.c2{width:170px;height:86px;top:20%;left:-50px;opacity:.7}
   .cloud.c3{width:260px;height:120px;bottom:16%;right:-70px;opacity:.5}
 
-  .vlayer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;
+  .vlayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;
     opacity:0;transition:opacity .32s ease;background:transparent;pointer-events:none}
   .vlayer.in{opacity:1}
   .vignette{position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg,rgba(16,36,46,.18) 0%,rgba(16,36,46,0) 22%,rgba(16,36,46,0) 62%,rgba(16,36,46,.34) 100%)}
+    background:radial-gradient(120% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.35) 100%)}
 
   .card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:16px;text-align:center;padding:34px 26px;transition:opacity .42s ease;z-index:5}
@@ -284,6 +285,7 @@
     st.begun = true; st.playing = true;
     startCard.classList.add('hide');
     endCard.classList.add('hide');
+    stage.classList.add('playing');
     hud.classList.remove('hidden');
     hud.classList.remove('dim');
     showScene(0);
@@ -331,6 +333,7 @@
     layers.forEach(function(v){ v.pause(); });
     music.volume = 0.17;
     endCard.classList.remove('hide');
+    stage.classList.remove('playing');
     hud.classList.add('hidden');
     setBtn();
     if (st.voice && !st.voice.paused) {
