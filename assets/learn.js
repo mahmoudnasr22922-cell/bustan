@@ -13,14 +13,23 @@
   const hasClip = (t) => !!(t && global.VOICE && global.VOICE.has && global.VOICE.has(t));
   const speakClip = (t) => { if (hasClip(t) && Store.state.settings.sound) Store.say(t); };
 
+  /* بعض المتصفحات بترسم الهمزة فوق الألف بعيدة عن الحرف، فبيبان مكسور. عشان كده
+     بنرسم الألف والهمزة كل واحدة لوحدها ونحط الهمزة في مكانها، فيطلع «أ» مظبوط في أي متصفح. */
+  const HAMZA = { 'أ': 'ا', 'إ': 'ا' };
+  const glyph = (t) => {
+    const base = HAMZA[t];
+    if (!base) return esc(t);
+    return `<span class="gx">${esc(base)}<i class="gm">ء</i></span>`;
+  };
+
   /* ---------- رسم الدرس ---------- */
   function bigArt(skillId, l) {
     if (skillId === 'letters') {
-      return `<div class="lesson-big"><span class="ch">${esc(l.big)}</span><span class="wd">${esc(l.word)}</span></div>`;
+      return `<div class="lesson-big"><span class="ch">${glyph(l.big)}</span><span class="wd">${esc(l.word)}</span></div>`;
     }
     if (skillId === 'numbers') {
       const dots = Array.from({ length: l.n }, (_, i) => `<span class="dot-flower">${A.flower(['#E4713C', '#8B5FB0', '#C2456B', '#2F6FBF', '#3E9B4F'][i % 5])}</span>`).join('');
-      return `<div class="lesson-big"><span class="ch">${esc(l.big)}</span><div class="lesson-row">${dots}</div></div>`;
+      return `<div class="lesson-big"><span class="ch">${glyph(l.big)}</span><div class="lesson-row">${dots}</div></div>`;
     }
     if (skillId === 'colors') {
       return `<div class="lesson-big"><span class="swatch" style="background:${l.hex}"></span><span class="wd">${esc(l.name)}</span></div>`;
@@ -36,7 +45,7 @@
       return {
         prompt: `أي حرف تبدأ بيه كلمة «${l.word}»؟`,
         speak: l.word,
-        options: opts.map((o) => ({ html: `<span class="ch-sm">${esc(o.l)}</span>`, correct: o.l === l.big })),
+        options: opts.map((o) => ({ html: `<span class="ch-sm">${glyph(o.l)}</span>`, correct: o.l === l.big })),
       };
     }
     if (skillId === 'numbers') {
@@ -104,7 +113,7 @@
       const done = !!prog[l.id];
       return `<button class="learn-cell${done ? ' done' : ''}${i === nextIdx ? ' next' : ''}" data-i="${i}">
         <span class="num">${ar(i + 1)}</span>
-        <span class="lbl">${esc(id === 'letters' ? l.big : id === 'numbers' ? l.big : l.name)}</span>
+        <span class="lbl">${id === 'letters' ? glyph(l.big) : esc(id === 'numbers' ? l.big : l.name)}</span>
         ${done ? '<span class="tick">✓</span>' : ''}
       </button>`;
     }).join('');

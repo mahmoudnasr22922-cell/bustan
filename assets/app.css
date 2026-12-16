@@ -605,3 +605,7 @@ a{color:inherit}
 .install-card small{color:var(--muted);font-size:.76rem;display:block;margin-top:2px}
 .install-card .row{display:flex;gap:8px;justify-content:flex-start}
 .install-card .btn{padding:8px 14px;font-size:.86rem}
+
+/* الهمزة فوق الألف: بنرسمها لوحدها عشان تطلع لازقة في الحرف في كل المتصفحات */
+.gx{position:relative;display:inline-block;line-height:1}
+.gm{position:absolute;top:-.32em;left:0;font-size:.42em;line-height:1;font-style:normal;font-weight:inherit;direction:ltr;text-align:left}
