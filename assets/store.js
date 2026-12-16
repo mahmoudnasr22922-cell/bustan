@@ -23,7 +23,7 @@
     version: 1,
     children: [],
     active: null,
-    settings: { pin: null, sessionMinutes: 15, extraMinutes: 0, sound: true, maxExtraPerDay: 10 },
+    settings: { pin: null, recovery: null, sessionMinutes: 15, extraMinutes: 0, sound: true, maxExtraPerDay: 10 },
     progress: {},   // childId -> { skill: { station, stars, correct, wrong, best } }
     log: [],        // { d, childId, skill, sec, stars, correct, wrong, at }
     badges: {},     // childId -> [{ id, name, at }]
@@ -123,6 +123,63 @@
     return out;
   }
 
+  /* ---------- الرقم السري والاسترجاع ---------- */
+  const REC_QUESTIONS = [
+    { id: 'school', t: 'اسم أول مدرسة للطفل' },
+    { id: 'street', t: 'اسم الشارع اللي ساكنين فيه' },
+    { id: 'pet', t: 'اسم حيوان ربّيته' },
+    { id: 'city', t: 'مدينة الميلاد' },
+    { id: 'friend', t: 'اسم أقرب صديق للطفل' },
+  ];
+  const recQ = (id) => (REC_QUESTIONS.find((q) => q.id === id) || REC_QUESTIONS[0]).t;
+  /* توحيد الإجابة: مسافات، تشكيل، وأشكال الحروف اللي بتتلخبط في الكتابة */
+  const normAns = (v) => String(v || '').trim().toLowerCase()
+    .replace(/[\u064B-\u0652\u0670]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[^\u0621-\u064A0-9a-z ]/g, '').replace(/\s+/g, ' ').trim();
+  const toHex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  async function digest(saltHex, text) {
+    try {
+      if (!global.crypto || !crypto.subtle) return null;
+      const salt = new Uint8Array(saltHex.match(/../g).map((h) => parseInt(h, 16)));
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(text), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 60000, hash: 'SHA-256' }, key, 256);
+      return toHex(bits);
+    } catch (e) { return null; }
+  }
+  function hasRecovery() { return !!(state.settings.recovery && state.settings.recovery.hash); }
+  async function setRecovery(qId, answer) {
+    const a = normAns(answer);
+    if (a.length < 2) return false;
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const hash = await digest(salt, a);
+    if (!hash) return false;
+    state.settings.recovery = { q: qId, salt, hash, at: Date.now() };
+    save();
+    return true;
+  }
+  async function checkRecovery(answer) {
+    const r = state.settings.recovery;
+    if (!r || !r.hash) return false;
+    const hash = await digest(r.salt, normAns(answer));
+    return !!hash && hash === r.hash;
+  }
+  const REC_KEY = KEY + '.rec';
+  const recState = () => { try { return JSON.parse(localStorage.getItem(REC_KEY) || '{}'); } catch (e) { return {}; } };
+  const recSave = (o) => { try { localStorage.setItem(REC_KEY, JSON.stringify(o)); } catch (e) {} };
+  function recLocked() {
+    const o = recState();
+    return o.until && o.until > Date.now() ? Math.max(1, Math.ceil((o.until - Date.now()) / 60000)) : 0;
+  }
+  function recFail() {
+    const o = recState();
+    o.n = (o.n || 0) + 1;
+    if (o.n >= 3) { o.until = Date.now() + 5 * 60000; o.n = 0; }
+    recSave(o);
+    return o;
+  }
+  function recClear() { recSave({}); }
+
   /* ---------- الصوت ---------- */
   let voice = null;
   function pickVoice() {
@@ -161,6 +218,7 @@
     get state() { return state; }, save, child, addChild, setActive, prog,
     recordRound, usedToday, addSeconds, limitSeconds, addExtra, week, plural, mins, stn, sts,
     say, canSpeak, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
+    REC_QUESTIONS, recQ, hasRecovery, setRecovery, checkRecovery, recLocked, recFail, recClear,
     reset() { state = DEFAULT(); save(); },
     exportJSON() { return JSON.stringify(state, null, 2); },
     importJSON(txt) { const s = JSON.parse(txt); state = Object.assign(DEFAULT(), s); save(); },

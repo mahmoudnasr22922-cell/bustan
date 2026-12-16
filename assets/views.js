@@ -242,22 +242,20 @@
     pinScreen(() => dashboard());
   }
 
-  function pinScreen(onOk, first) {
-    view().innerHTML = `<div class="topbar"><div class="hello">ركن بابا وماما<small>${first ? 'اختار رقم سري من 4 أرقام' : 'اكتب الرقم السري'}</small></div></div>
-      <div class="pin-wrap card pad">
-        <div style="width:84px;height:84px;margin:0 auto">${A.lock()}</div>
-        <div class="pin-dots">${[0, 1, 2, 3].map((i) => `<i data-dot="${i}"></i>`).join('')}</div>
-        <div class="pin-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-n="${n}">${ar(n)}</button>`).join('')}
-          <button class="fn" data-n="del">مسح</button><button data-n="0">${ar(0)}</button><button class="fn" data-n="ok">تم</button></div>
-      </div>`;
+  function pinPadHtml() {
+    return `<div class="pin-dots">${[0, 1, 2, 3].map((i) => `<i data-dot="${i}"></i>`).join('')}</div>
+      <div class="pin-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-n="${n}">${ar(n)}</button>`).join('')}
+        <button class="fn" data-n="del">مسح</button><button data-n="0">${ar(0)}</button><button class="fn" data-n="ok">تم</button></div>`;
+  }
+
+  function bindPad(onFull) {
     let buf = '';
     const dots = view().querySelectorAll('[data-dot]');
     const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i < buf.length));
     const check = () => {
       if (buf.length < 4) return;
-      if (first) { Store.state.settings.pin = buf; Store.save(); Store.toast('اتحفظ الرقم السري'); onOk(); return; }
-      if (buf === Store.state.settings.pin) { onOk(); return; }
-      Store.toast('الرقم مش صح'); buf = ''; paint();
+      const v = buf; buf = ''; paint();
+      onFull(v);
     };
     view().querySelectorAll('[data-n]').forEach((b) => b.onclick = () => {
       const k = b.dataset.n;
@@ -266,6 +264,92 @@
       else if (buf.length < 4) buf += k;
       paint();
       if (buf.length === 4) setTimeout(check, 160);
+    });
+  }
+
+  function pinScreen(onOk, first) {
+    view().innerHTML = `<div class="topbar"><div class="hello">ركن بابا وماما<small>${first ? 'اختار رقم سري من 4 أرقام' : 'اكتب الرقم السري'}</small></div></div>
+      <div class="pin-wrap card pad">
+        <div style="width:84px;height:84px;margin:0 auto">${A.lock()}</div>
+        ${pinPadHtml()}
+        ${first ? '' : '<button class="linkish" data-forgot>نسيت الرقم السري؟</button>'}
+      </div>`;
+    bindPad((buf) => {
+      if (first) {
+        Store.state.settings.pin = buf; Store.save(); Store.toast('اتحفظ الرقم السري');
+        recoverySetup(onOk); return;
+      }
+      if (buf === Store.state.settings.pin) { onOk(); return; }
+      Store.toast('الرقم مش صح');
+    });
+    const f = view().querySelector('[data-forgot]');
+    if (f) f.onclick = () => forgotScreen(onOk);
+  }
+
+  /* سؤال الأمان: بيتطلب مرة واحدة مع الرقم، وبيفتح الطريق لو الأب نسيه */
+  function recoverySetup(after) {
+    const qs = Store.REC_QUESTIONS.map((q) => `<option value="${q.id}">${esc(q.t)}</option>`).join('');
+    view().innerHTML = `<div class="topbar"><div class="hello">خطوة أخيرة<small>عشان تدخل لو نسيت الرقم</small></div></div>
+      <div class="card pad">
+        <p style="color:var(--muted);font-size:.9rem;line-height:1.75">الرقم السري مش متخزن عندنا ومفيش استرجاع ليه. اختار سؤال، واكتب إجابة إنت فاكرها: لو نسيت الرقم هنسألك عليه ونرجّعك.</p>
+        <div class="field"><label>السؤال</label><select data-q>${qs}</select></div>
+        <div class="field"><label>الإجابة</label><input data-a placeholder="اكتب الإجابة" autocomplete="off"></div>
+        <p style="color:var(--muted);font-size:.78rem;line-height:1.6">الإجابة بتتحفظ مشفّرة على الجهاز، ومش بتتبعت لحد.</p>
+        <button class="btn green wide" style="margin-top:12px" data-save>حفظ وكمّل</button>
+      </div>`;
+    view().querySelector('[data-save]').onclick = async () => {
+      const q = view().querySelector('[data-q]').value;
+      const a = view().querySelector('[data-a]').value;
+      if (String(a).trim().length < 2) { Store.toast('اكتب إجابة أول'); return; }
+      const ok = await Store.setRecovery(q, a);
+      if (!ok) { Store.toast('الاسترجاع مش متاح على المتصفح ده'); after(); return; }
+      Store.toast('اتحفظ سؤال الأمان');
+      after();
+    };
+  }
+
+  function forgotScreen(onOk) {
+    if (!Store.hasRecovery()) {
+      view().innerHTML = `<div class="topbar"><div class="hello">نسيت الرقم السري<small>مفيش سؤال أمان متظبط</small></div></div>
+        <div class="card pad">
+          <p style="color:var(--muted);font-size:.92rem;line-height:1.8">الرقم السري مش متخزن عندنا، ومفيش سؤال أمان متظبط على الجهاز ده، فمفيش حاجة نقدر نتحقق بيها.</p>
+          <p style="color:var(--muted);font-size:.92rem;line-height:1.8;margin-top:8px">لو فاكر الرقم ارجع واكتبه. ولو مش فاكر، الحل الأخير مسح بيانات الموقع من إعدادات المتصفح، وبيمسح تقدم الطفل معاها.</p>
+          <button class="btn ghost wide" style="margin-top:12px" data-back>رجوع</button>
+        </div>`;
+      view().querySelector('[data-back]').onclick = () => pinScreen(onOk);
+      return;
+    }
+    const r = Store.state.settings.recovery;
+    view().innerHTML = `<div class="topbar"><div class="hello">نسيت الرقم السري<small>جاوب سؤال الأمان</small></div></div>
+      <div class="card pad">
+        <div class="field"><label>${esc(Store.recQ(r.q))}</label><input data-a placeholder="الإجابة" autocomplete="off"></div>
+        <p data-msg style="font-size:.86rem;color:#B4432F;min-height:1.2em;margin:2px 0 10px"></p>
+        <button class="btn green wide" data-ok>تحقّق</button>
+        <button class="btn ghost wide" style="margin-top:8px" data-back>رجوع</button>
+      </div>`;
+    const msg = (t) => { view().querySelector('[data-msg]').textContent = t || ''; };
+    const back = () => pinScreen(onOk);
+    view().querySelector('[data-back]').onclick = back;
+    view().querySelector('[data-ok]').onclick = async () => {
+      const locked = Store.recLocked();
+      if (locked) { msg(`مقفول مؤقتًا. جرّب بعد ${ar(locked)} دقيقة`); return; }
+      const btn = view().querySelector('[data-ok]');
+      btn.disabled = true;
+      const ok = await Store.checkRecovery(view().querySelector('[data-a]').value);
+      btn.disabled = false;
+      if (ok) { Store.recClear(); Store.toast('تمام، اختار رقم جديد'); newPin(onOk); return; }
+      Store.recFail();
+      msg(Store.recLocked() ? 'الإجابة مش صح. القفل 5 دقايق عشان محدش يجرّب.' : 'الإجابة مش صح. جرّب تاني.');
+    };
+  }
+
+  function newPin(onOk) {
+    view().innerHTML = `<div class="topbar"><div class="hello">اختار رقم جديد<small>4 أرقام</small></div></div>
+      <div class="pin-wrap card pad">${pinPadHtml()}</div>`;
+    bindPad((buf) => {
+      Store.state.settings.pin = buf; Store.save();
+      Store.toast('اتحفظ الرقم الجديد');
+      onOk();
     });
   }
 
@@ -280,6 +364,7 @@
     view().innerHTML = `
       <div class="topbar"><div class="hello">ركن بابا وماما<small>كل الأرقام من لعب ${esc(c.name)} الحقيقي</small></div>
         <button class="round-btn" data-go="#/home">${I('home')}</button></div>
+      ${Store.state.settings.pin && !Store.hasRecovery() ? `<button class="note-banner" data-act="set-recovery"><b>رقمك السري مفيش له استرجاع لسه</b>لو نسيته مش هتقدر تدخل ركن الأهل. <span>ظبط سؤال أمان دلوقتي</span></button>` : ''}
 
       <div class="seg" style="margin-bottom:14px">${Store.state.children.map((ch) => `<button class="chip${ch.id === c.id ? ' on' : ''}" data-child="${ch.id}">${esc(ch.name)}</button>`).join('')}
         <button class="chip" data-act="add-child">+ طفل</button></div>
@@ -387,6 +472,7 @@
         a.download = 'bustan-backup.json'; a.click(); Store.toast('نزلت النسخة');
       },
       pin: () => { Store.state.settings.pin = null; Store.save(); pinScreen(() => dashboard(), true); },
+      'set-recovery': () => recoverySetup(() => dashboard()),
       wipe: () => { if (confirm('هيتمسح كل حاجة. متأكد؟')) { Store.reset(); location.hash = '#/welcome'; } },
     };
     Object.entries(acts).forEach(([k, fn]) => { const b = view().querySelector(`[data-act="${k}"]`); if (b) b.onclick = fn; });
