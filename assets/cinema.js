@@ -279,7 +279,7 @@
     const started = Date.now();
     let i = 0, timer = null, answered = false;
 
-    function stopSay() { try { speechSynthesis.cancel(); } catch (e) {} }
+    function stopSay() { Store.stopSay(); }
     function close() {
       clearTimeout(timer); stopSay();
       node.remove();

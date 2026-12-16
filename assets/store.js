@@ -181,6 +181,8 @@
   function recClear() { recSave({}); }
 
   /* ---------- الصوت ---------- */
+  /* كل اللي التطبيق بيقوله بيتشغّل من ملف mp3 مسجّل (assets/voice.js)،
+     وصوت المتصفح احتياطي بس لو الملف مش موجود. */
   let voice = null;
   function pickVoice() {
     if (!('speechSynthesis' in window)) return null;
@@ -189,8 +191,41 @@
     return voice;
   }
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  function say(text) {
-    if (!state.settings.sound || !('speechSynthesis' in window)) return;
+
+  const SILENT = 'data:audio/wav;base64,UklGRqQCAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYACAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+  let clipEl = null, unlocked = false;
+  function audioEl() {
+    if (!clipEl) { try { clipEl = new Audio(); clipEl.preload = 'auto'; } catch (e) { clipEl = null; } }
+    return clipEl;
+  }
+  function unlockAudio() {
+    if (unlocked) return;
+    const a = audioEl(); if (!a) return;
+    unlocked = true;
+    try { a.src = SILENT; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+    try { document.addEventListener(ev, unlockAudio, { passive: true }); } catch (e) {}
+  });
+
+  function stopSay() {
+    try { if (clipEl) clipEl.pause(); } catch (e) {}
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+  }
+  function playClip(src, text) {
+    const a = audioEl(); if (!a) return false;
+    try {
+      a.pause();
+      a.onerror = () => { if (text) speakFallback(text); };
+      a.src = src;
+      try { a.currentTime = 0; } catch (e) {}
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+      return true;
+    } catch (e) { return false; }
+  }
+  function speakFallback(text) {
+    if (!('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -200,7 +235,14 @@
       speechSynthesis.speak(u);
     } catch (e) {}
   }
-  const canSpeak = () => 'speechSynthesis' in window;
+  function say(text) {
+    if (!state.settings.sound) return;
+    stopSay();
+    const clip = global.VOICE && global.VOICE.get ? global.VOICE.get(text) : null;
+    if (clip && playClip(clip, text)) return;
+    speakFallback(text);
+  }
+  const canSpeak = () => !!((global.VOICE && global.VOICE.count) || 'speechSynthesis' in window);
 
   /* ---------- مساعدات ---------- */
   function toast(msg, ms = 2600) {
@@ -217,7 +259,7 @@
   global.Store = {
     get state() { return state; }, save, child, addChild, setActive, prog,
     recordRound, usedToday, addSeconds, limitSeconds, addExtra, week, plural, mins, stn, sts,
-    say, canSpeak, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
+    say, stopSay, canSpeak, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
     REC_QUESTIONS, recQ, hasRecovery, setRecovery, checkRecovery, recLocked, recFail, recClear,
     reset() { state = DEFAULT(); save(); },
     exportJSON() { return JSON.stringify(state, null, 2); },

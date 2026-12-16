@@ -205,12 +205,12 @@
       r.querySelector('[data-act="next"]').textContent = i === s.scenes.length - 1 ? 'خلصنا، تصبح على خير' : 'بعدين';
       Store.say(sc.text.replace(/\n/g, '. '));
     }
-    r.querySelector('[data-act="close"]').onclick = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); r.remove(); };
+    r.querySelector('[data-act="close"]').onclick = () => { Store.stopSay(); r.remove(); };
     r.querySelector('[data-act="read"]').onclick = () => Store.say(s.scenes[i].text.replace(/\n/g, '. '));
     r.querySelector('[data-act="prev"]').onclick = () => { if (i > 0) { i--; paint(); } };
     r.querySelector('[data-act="next"]').onclick = () => {
       if (i < s.scenes.length - 1) { i++; paint(); }
-      else { if ('speechSynthesis' in window) speechSynthesis.cancel(); r.remove(); Store.toast('تصبح على خير'); }
+      else { Store.stopSay(); r.remove(); Store.toast('تصبح على خير'); }
     };
     paint();
   }
