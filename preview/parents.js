@@ -319,9 +319,14 @@
     if (top && top.parentElement === v) v.insertBefore(card, top.nextSibling); else v.insertBefore(card, v.firstChild);
   }
   try {
-    new MutationObserver(() => injectCard()).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => { try { injectCard(); } catch (e) {} }).observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
-  setTimeout(injectCard, 120);
+  try {
+    let n = 0;
+    const iv = setInterval(() => { try { injectCard(); } catch (e) {} if (++n > 40) clearInterval(iv); }, 400);
+    setTimeout(injectCard, 120);
+  } catch (e) {}
+  global.__bustanParentsReady = true;
 
   const origGarden = V.garden;
   V.garden = function () {
