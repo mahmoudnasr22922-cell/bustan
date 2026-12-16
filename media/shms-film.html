@@ -13,15 +13,25 @@
   html,body{height:100%;margin:0;background:#0e1a24}
   body{overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}
   .stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#14303F 0%,#0E1A24 100%)}
-  .stage.playing .cloud{opacity:0;transition:opacity .5s ease}
+  .stage.playing .cloud{opacity:0}
   .cloud{transition:opacity .5s ease;position:absolute;background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,0));border-radius:50%;pointer-events:none}
   .cloud.c1{width:220px;height:110px;top:9%;right:-40px;opacity:.85}
   .cloud.c2{width:170px;height:86px;top:20%;left:-50px;opacity:.7}
   .cloud.c3{width:260px;height:120px;bottom:16%;right:-70px;opacity:.5}
 
-  .vlayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;
-    opacity:0;transition:opacity .32s ease;background:transparent;pointer-events:none}
-  .vlayer.in{opacity:1}
+  /* مشهد: صورة + فيديو فوقها */
+  .pane{position:absolute;inset:0;opacity:0;transition:opacity .32s ease;pointer-events:none}
+  .pane.in{opacity:1}
+  .pane .still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}
+  .pane video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;background:transparent}
+  .pane.noposter{background:linear-gradient(180deg,#9BD2EE 0%,#D6EEFA 58%,#F9EBCB 100%)}
+  .pane.noposter .still{display:none}
+  .pane .num{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    font-family:var(--display);font-weight:700;font-size:1.45rem;color:#2F6553}
+  .pane .num::before{content:'';width:74px;height:74px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#FFEDB4,#F5B93B 68%);
+    box-shadow:0 0 34px rgba(245,185,59,.55)}
+  .pane.noposter .num{display:flex}
   .vignette{position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(120% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.35) 100%)}
 
@@ -50,7 +60,6 @@
 
   .hud{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;
     gap:12px;padding:16px 18px calc(18px + env(safe-area-inset-bottom));transition:opacity .3s ease}
-  .hud.dim{opacity:.35}
   .dots{display:flex;gap:7px;align-items:center;justify-content:center}
   .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45);
     box-shadow:0 0 0 1px rgba(32,50,43,.16);transition:all .25s ease}
@@ -69,8 +78,9 @@
 <body>
 <div class="stage" id="stage">
   <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-  <video class="vlayer" id="vA" playsinline muted preload="auto" disablepictureinpicture></video>
-  <video class="vlayer" id="vB" playsinline muted preload="auto" disablepictureinpicture></video>
+
+  <div class="pane" id="pA"><img class="still" alt=""><video playsinline muted preload="auto" disablepictureinpicture></video><div class="num"></div></div>
+  <div class="pane" id="pB"><img class="still" alt=""><video playsinline muted preload="auto" disablepictureinpicture></video><div class="num"></div></div>
   <div class="vignette"></div>
 
   <div class="card start" id="startCard">
@@ -127,44 +137,43 @@
 (function(){
   "use strict";
   /* ====== ملفات الفيلم ======
-     فيديو كل مشهد: media/shms/scene-1..7.mp4
+     فيديو كل مشهد (من غير صوت): media/shms/scene-1..7.mp4
+     صورة كل مشهد (بديل لو الفيديو ناقص أو لسه بيتحمّل): media/shms/still-1..7.webp
      حوار كل مشهد: media/shms/voice-1..7.mp3   (مشاهد ٣ و٤ من غير حوار)
      راوي كارت البداية: media/shms/start.mp3
      راوي كارت النهاية: media/shms/end.mp3
-     الموسيقى: media/shms/music.mp3
-     لحد ما فيديوهات Muse توصل، كل مشهد بياخد مقطع من الحلقات الموجودة كبديل مؤقت. */
+     الموسيقى: media/shms/music.mp3 */
   var SCENES = 7;
   var SCENE_SECONDS = parseFloat(new URLSearchParams(location.search).get('s')) || 7;
 
-  var VIDEO_SLOT = function(i){ return 'shms/scene-' + (i + 1) + '.mp4'; };
-  var VIDEO_TEMP = function(i){ return 'clips/scene-' + ((i % 6) + 1) + '.mp4'; };
-  var VOICE = {
-    1: 'shms/voice-1.mp3',
-    2: 'shms/voice-2.mp3',
-    5: 'shms/voice-5.mp3',
-    6: 'shms/voice-6.mp3',
-    7: 'shms/voice-7.mp3'
-  };
+  var VIDEO = function(i){ return 'shms/scene-' + (i + 1) + '.mp4'; };
+  var STILL = function(i){ return 'shms/still-' + (i + 1) + '.webp'; };
+  var VOICE = { 1:'shms/voice-1.mp3', 2:'shms/voice-2.mp3', 5:'shms/voice-5.mp3', 6:'shms/voice-6.mp3', 7:'shms/voice-7.mp3' };
   var START_VOICE = 'shms/start.mp3';
   var END_VOICE = 'shms/end.mp3';
 
+  var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function arNum(n){ return String(n).split('').map(function(d){ return AR[+d]; }).join(''); }
+
   var stage = document.getElementById('stage');
-  var vA = document.getElementById('vA'), vB = document.getElementById('vB');
-  var layers = [vA, vB];
+  var panes = [document.getElementById('pA'), document.getElementById('pB')];
   var startCard = document.getElementById('startCard'), endCard = document.getElementById('endCard');
   var startBtn = document.getElementById('startBtn');
   var hud = document.getElementById('hud'), dotsBox = document.getElementById('dots');
   var pauseBtn = document.getElementById('pauseBtn'), pauseTxt = document.getElementById('pauseTxt');
 
   var music = new Audio('shms/music.mp3');
-  music.loop = true; music.preload = 'auto'; music.volume = 0.15;
+  music.loop = true; music.preload = 'auto'; music.volume = 0;
 
-  var st = { i: 0, playing: false, started: false, begun: false, elapsed: 0, last: 0, raf: null, voice: null };
+  var DUCK = 0.08, GAP = 0.20;
+  var st = { i: 0, playing: false, started: false, begun: false, ending: false,
+             elapsed: 0, last: 0, raf: null, voice: null, mraf: null, mto: null };
 
   for (var d = 0; d < SCENES; d++) {
     var dot = document.createElement('span');
     dot.className = 'dot'; dot.dataset.n = d;
     dotsBox.appendChild(dot);
+    panes.forEach(function(p){ });
   }
 
   function paintDots(){
@@ -174,17 +183,31 @@
     }
   }
 
+  /* ---------- موسيقى: تدرّج ناعم ---------- */
+  function fadeMusic(to, ms){
+    if (st.mraf && st.mto === to) return;
+    st.mto = to;
+    if (st.mraf) { cancelAnimationFrame(st.mraf); st.mraf = null; }
+    var from = music.volume, t0 = performance.now();
+    if (!ms || ms <= 0) { music.volume = to; return; }
+    (function step(){
+      var k = Math.min(1, (performance.now() - t0) / ms);
+      music.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+      if (k < 1) st.mraf = requestAnimationFrame(step); else st.mraf = null;
+    })();
+  }
+
   /* ---------- الصوت ---------- */
   function speak(file, done){
     var a = new Audio(file);
     a.preload = 'auto'; a.volume = 1;
     st.voice = a;
-    music.volume = 0.08;
+    if (!st.ending) fadeMusic(DUCK, 700);
     var fired = false;
     function finish(){
       if (fired) return; fired = true;
       if (st.voice === a) st.voice = null;
-      music.volume = st.begun && !st.playing ? 0.17 : 0.15;
+      if (!st.ending) fadeMusic(GAP, 1200);
       if (done) done();
     }
     a.addEventListener('ended', finish);
@@ -193,16 +216,13 @@
     return a;
   }
 
-  function stopVoice(){
-    if (st.voice) { try { st.voice.pause(); } catch(e){} }
-  }
+  function stopVoice(){ if (st.voice) { try { st.voice.pause(); } catch(e){} } }
 
   function sceneVoice(i){
     var file = VOICE[i + 1];
-    if (!file) { music.volume = 0.15; return; }
+    if (!file) { if (!st.ending) fadeMusic(GAP, 1200); return; }
     var cur = st.voice;
-    if (cur && !cur.paused && true) {
-      // سيب السطر اللي فات يخلص، وبعدين ابدأ سطر المشهد الجديد
+    if (cur && !cur.paused) {
       cur.addEventListener('ended', function once(){
         if (st.i === i && st.playing) speak(file, null);
       }, { once: true });
@@ -212,20 +232,35 @@
     speak(file, null);
   }
 
-  /* ---------- الفيديو ---------- */
-  function loadVideo(el, i){
-    if (el.dataset.i === String(i) && el.src) return;
-    el.dataset.i = String(i);
-    el.dataset.fb = '';
-    el.onerror = function(){
-      if (el.dataset.fb) return;
-      el.dataset.fb = '1';
-      el.src = VIDEO_TEMP(i);
-      el.load();
-      if (st.playing && st.i === i) el.play().catch(function(){});
-    };
-    el.src = VIDEO_SLOT(i);
-    el.load();
+  /* ---------- المشهد ---------- */
+  function showScene(i){
+    st.i = i; st.elapsed = 0; st.last = 0;
+    var pane = panes[i % 2], old = panes[(i + 1) % 2];
+    var vid = pane.querySelector('video'), img = pane.querySelector('.still'), num = pane.querySelector('.num');
+
+    num.textContent = 'مشهد ' + arNum(i + 1);
+    pane.classList.remove('noposter');
+    img.onerror = function(){ pane.classList.add('noposter'); };
+    img.src = STILL(i);
+
+    vid.onerror = function(){ vid.style.display = 'none'; };
+    vid.style.display = '';
+    if (vid.dataset.i !== String(i)) {
+      vid.dataset.i = String(i);
+      vid.poster = STILL(i);
+      vid.src = VIDEO(i);
+      vid.load();
+    }
+    try { vid.currentTime = 0; } catch(e){}
+    vid.play().catch(function(){});
+
+    pane.classList.add('in');
+    old.classList.remove('in');
+    setTimeout(function(){ if (st.i !== i) return; if (old !== pane) old.querySelector('video').pause(); }, 380);
+
+    sceneVoice(i);
+    paintDots();
+    warm(i + 1);
   }
 
   var warmV = {};
@@ -235,31 +270,11 @@
     if (!v) {
       v = document.createElement('video');
       v.preload = 'auto'; v.muted = true; v.playsInline = true;
-      v.addEventListener('error', function(){
-        if (v.dataset.fb) return;
-        v.dataset.fb = '1'; v.src = VIDEO_TEMP(i); v.load();
-      });
-      v.src = VIDEO_SLOT(i);
-      v.load();
+      v.src = VIDEO(i); v.load();
       warmV[i] = v;
     }
     if (VOICE[i + 1]) { var a = new Audio(VOICE[i + 1]); a.preload = 'auto'; a.load(); }
-  }
-
-  function showScene(i){
-    st.i = i; st.elapsed = 0; st.last = 0;
-    var el = layers[i % 2], old = layers[(i + 1) % 2];
-    loadVideo(el, i);
-    el.classList.remove('in');
-    void el.offsetWidth;
-    el.classList.add('in');
-    try { el.currentTime = 0; } catch(e){}
-    el.play().catch(function(){});
-    setTimeout(function(){ if (st.i !== i) return; if (old !== el) old.pause(); }, 380);
-
-    sceneVoice(i);
-    paintDots();
-    warm(i + 1);
+    var im = new Image(); im.src = STILL(i);
   }
 
   /* ---------- التوقيت ---------- */
@@ -287,7 +302,6 @@
     endCard.classList.add('hide');
     stage.classList.add('playing');
     hud.classList.remove('hidden');
-    hud.classList.remove('dim');
     showScene(0);
     st.last = 0;
     st.raf = requestAnimationFrame(tick);
@@ -299,7 +313,9 @@
     st.started = true;
     startBtn.classList.add('hidden');
     music.currentTime = 0;
+    music.volume = 0;
     music.play().catch(function(){});
+    fadeMusic(DUCK, 1500);
     var safety = setTimeout(function(){ begin(); }, 7500);
     speak(START_VOICE, function(){
       clearTimeout(safety);
@@ -311,7 +327,7 @@
     if (!st.playing) return;
     st.playing = false;
     if (st.raf) { cancelAnimationFrame(st.raf); st.raf = null; }
-    layers.forEach(function(v){ v.pause(); });
+    panes.forEach(function(p){ p.querySelector('video').pause(); });
     if (st.voice) st.voice.pause();
     music.pause();
     setBtn();
@@ -320,7 +336,7 @@
   function resumeFilm(){
     if (st.playing || !st.begun || st.i >= SCENES) return;
     st.playing = true; st.last = 0;
-    layers[st.i % 2].play().catch(function(){});
+    panes[st.i % 2].querySelector('video').play().catch(function(){});
     if (st.voice && (!st.voice.duration || st.voice.currentTime < st.voice.duration - 0.15)) st.voice.play().catch(function(){});
     music.play().catch(function(){});
     st.raf = requestAnimationFrame(tick);
@@ -328,10 +344,10 @@
   }
 
   function finish(){
-    st.playing = false;
+    st.playing = false; st.ending = true;
     if (st.raf) { cancelAnimationFrame(st.raf); st.raf = null; }
-    layers.forEach(function(v){ v.pause(); });
-    music.volume = 0.17;
+    panes.forEach(function(p){ p.querySelector('video').pause(); });
+    fadeMusic(0, 2000);
     endCard.classList.remove('hide');
     stage.classList.remove('playing');
     hud.classList.add('hidden');
@@ -344,17 +360,17 @@
   }
 
   function restart(){
-    st.playing = false;
+    st.playing = false; st.ending = false;
     if (st.raf) { cancelAnimationFrame(st.raf); st.raf = null; }
-    layers.forEach(function(v){ v.pause(); });
+    panes.forEach(function(p){ p.querySelector('video').pause(); });
     stopVoice(); st.voice = null;
     st.i = 0; st.elapsed = 0; st.last = 0;
     endCard.classList.add('hide');
     startCard.classList.add('hide');
     hud.classList.remove('hidden');
-    hud.classList.remove('dim');
     st.started = true; st.begun = true; st.playing = true;
-    music.currentTime = 0; music.play().catch(function(){});
+    music.currentTime = 0; music.volume = 0; music.play().catch(function(){});
+    fadeMusic(DUCK, 1500);
     showScene(0);
     st.raf = requestAnimationFrame(tick);
     setBtn();
@@ -383,12 +399,13 @@
   window.__shms = {
     st: st, start: startFilm, pause: pauseFilm, resume: resumeFilm, restart: restart, seconds: SCENE_SECONDS,
     probe: function(){
-      var v = layers[st.i % 2], a = st.voice;
+      var pane = panes[st.i % 2], v = pane.querySelector('video'), a = st.voice;
       return {
         i: st.i, playing: st.playing, begun: st.begun, elapsed: +st.elapsed.toFixed(2),
-        video: v ? { src: v.currentSrc.split('/').slice(-2).join('/'), t: +v.currentTime.toFixed(2), paused: v.paused, w: v.videoWidth, h: v.videoHeight } : null,
+        video: { src: (v.currentSrc||'').split('/').slice(-2).join('/'), t: +v.currentTime.toFixed(2), paused: v.paused, w: v.videoWidth, h: v.videoHeight, hidden: v.style.display === 'none' },
+        still: { src: pane.querySelector('.still').src.split('/').slice(-2).join('/'), ok: pane.querySelector('.still').naturalWidth > 0, noposter: pane.classList.contains('noposter') },
         voice: a ? { src: a.currentSrc.split('/').slice(-2).join('/'), t: +a.currentTime.toFixed(2), paused: a.paused, dur: +(a.duration||0).toFixed(2) } : null,
-        music: { paused: music.paused, vol: music.volume, t: +music.currentTime.toFixed(2) },
+        music: { paused: music.paused, vol: +music.volume.toFixed(3), t: +music.currentTime.toFixed(2), dur: +(music.duration||0).toFixed(1) },
         dots: [].map.call(dotsBox.children, function(d){ return d.className.replace('dot','').trim() || '-'; })
       };
     }
