@@ -29,12 +29,12 @@
     '.pb-ach .dot{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;font-size:.95rem}',
     '.pb-ach b{font-weight:600;font-size:.92rem;display:block}',
     '.pb-ach small{color:var(--muted);font-size:.76rem}',
-    '.pb-day{display:grid;grid-template-columns:54px 1fr 54px;align-items:center;gap:8px;padding:6px 0;font-size:.86rem}',
-    '.pb-day .dn{color:var(--muted);font-size:.8rem}',
+    '.pb-day{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:10px;padding:7px 0;font-size:.86rem}',
+    '.pb-day .dn{color:var(--muted);font-size:.78rem;line-height:1.35}','.pb-day .dn b{display:block;color:var(--ink);font-size:.84rem;font-weight:600}',
     '.pb-day .tr{height:10px;background:#F4E8D3;border-radius:999px;overflow:hidden}',
     '.pb-day .tr i{display:block;height:100%;border-radius:999px;background:var(--green)}',
-    '.pb-day .mm{text-align:left;font-weight:600;font-size:.8rem;padding-left:2px}',
-    '.pb-day .sk{grid-column:2 / 4;color:var(--muted);font-size:.74rem;margin-top:-2px}',
+    '.pb-day .mm{display:none}',
+    '.pb-day .sk{grid-column:2 / 3;color:var(--muted);font-size:.74rem;margin-top:-2px}',
     '.pb-day.rest .tr i{background:#DCE6DE}',
     '.pb-skill{display:flex;align-items:center;gap:10px;margin-bottom:12px}',
     '.pb-skill .art{width:32px;height:32px;flex:0 0 auto}',
@@ -75,7 +75,7 @@
     ' body.cert-printing .cert-sheet{box-shadow:none;border-color:#E0B94F;max-width:none;width:100%;border-radius:0;aspect-ratio:auto;height:186mm}',
     ' @page{size:A4 landscape;margin:8mm}',
     '}',
-    '@media (max-width:520px){.cert-title{font-size:1.75rem}.cert-name{font-size:2.1rem}.cert-sheet{aspect-ratio:auto;padding:18px 14px 12px}.cert-track{font-size:.95rem}.cert-meta{gap:12px;font-size:.78rem}.cert-screen{padding:10px 8px 22px}}'
+    '@media (max-width:520px){.cert-sheet{min-height:64vh}.cert-title{font-size:1.75rem}.cert-name{font-size:2.1rem}.cert-sheet{aspect-ratio:auto;padding:18px 14px 12px}.cert-track{font-size:.95rem}.cert-meta{gap:12px;font-size:.78rem}.cert-screen{padding:10px 8px 22px}}'
   ].join('\n');
   function style() {
     if (document.getElementById('bustan-parents-css')) return;
@@ -164,9 +164,8 @@
       const w = Math.round((d.min / maxMin) * 100);
       const skills = d.skills.slice(0, 3).join(' · ');
       return '<div class="pb-day' + (d.min ? '' : ' rest') + '">' +
-        '<span class="dn">' + esc(DAYS[d.d.getDay()]) + '</span>' +
+        '<span class="dn">' + esc(DAYS[d.d.getDay()]) + '<b>' + (d.min ? ar(d.min) + ' دقيقة' : '—') + '</b></span>' +
         '<span class="tr"><i style="width:' + (d.min ? Math.max(6, w) : 4) + '%"></i></span>' +
-        '<span class="mm">' + (d.min ? ar(d.min) + ' د' : '—') + '</span>' +
         (skills ? '<span class="sk">' + esc(skills) + ' · ' + ar(d.rows.length) + ' محطة</span>' : '<span class="sk">مرتاح</span>') +
         '</div>';
     }).join('');
