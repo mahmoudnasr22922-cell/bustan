@@ -72,6 +72,7 @@ const ASSETS = [
   "./assets/views.js",
   "./assets/cinema.js",
   "./assets/story.js",
+  "./assets/parents.js",
   "./index.html",
   "./media/characters.html",
   "./media/chars/talia.webp",

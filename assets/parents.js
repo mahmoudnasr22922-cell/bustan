@@ -337,8 +337,12 @@
     style();
     const v = view(), c = S.child(); if (!v || !c) return;
     const done = C.SKILLS.filter((s) => S.prog(c.id, s.id).station >= s.stations);
-    if (!done.length) return;
-    const sec = el('<div><div class="section-title">شهادة للطباعة</div><div class="card pad">' +
+    if (!done.length) {
+      const none = el('<div><div class="section-title">شهادات</div><div class="card pad" style="text-align:center;color:var(--muted);font-size:.9rem">أول شهادة بتيجي لما ' + esc(c.name) + ' يخلّص مسار مهارة كامل. لسه بدري، وده طبيعي.</div></div>');
+      v.appendChild(none);
+      return;
+    }
+    const sec = el('<div><div class="section-title">شهادات</div><div class="card pad">' +
       done.map((s) => '<button class="pb-certbtn" data-pcert="' + s.id + '">شهادة ' + esc(s.name) + ' — اطبعها أو نزّلها</button>').join('') +
       '</div></div>');
     sec.querySelectorAll('[data-pcert]').forEach((b) => b.onclick = () => cert(b.dataset.pcert));

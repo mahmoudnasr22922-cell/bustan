@@ -139,7 +139,6 @@
         ${PLANT_ART(s, size)}
         <b>${s.short}</b><small>${stn(p.station)}</small></button>`;
     }).join('');
-    const certs = C.SKILLS.filter((s) => Store.prog(c.id, s.id).station >= s.stations);
     view().innerHTML = `
       <div class="topbar"><div class="hello">جنّة ${esc(c.name)}<small>كل محطة بتكبّر زرعة في البستان</small></div>
         <div class="avatar-bird">${A.butterfly()}</div></div>
@@ -154,13 +153,7 @@
         <div class="stat"><b>${ar(w.stars)}</b><small>نجمة</small></div>
       </div>
       ${Store.badges().length ? `<div class="section-title">شارات</div>
-        <div class="badges">${Store.badges().map((b) => `<span class="badge-chip"><i>${A.star('#F5B93B')}</i>${esc(b.name)}</span>`).join('')}</div>` : ''}
-      <div class="section-title">شهادات</div>
-      ${certs.length ? certs.map((s) => `<button class="skill-row" data-cert="${s.id}">
-          <div class="ico" style="background:${s.tint}">${A.star('#F5B93B')}</div>
-          <div style="flex:1"><b>شهادة ${s.name}</b><small>اضغط تحميل الشهادة</small></div>
-          <span class="chev">${I('chev')}</span></button>`).join('')
-        : `<div class="card pad" style="text-align:center;color:var(--muted);font-size:.9rem">أول شهادة بتيجي لما ${esc(c.name)} يخلّص مسار مهارة كامل. لسه بدري، وده طبيعي.</div>`}`;
+        <div class="badges">${Store.badges().map((b) => `<span class="badge-chip"><i>${A.star('#F5B93B')}</i>${esc(b.name)}</span>`).join('')}</div>` : ''}`;
     wire();
   }
 
@@ -300,23 +293,10 @@
         </div>
       </div>
 
-      <div class="section-title">المهارات</div>
-      <div class="card pad">
-        ${C.SKILLS.map((s) => {
-          const st = w.skills[s.id] || { correct: 0, wrong: 0 };
-          const tot = st.correct + st.wrong;
-          const pct = tot ? Math.round((st.correct / tot) * 100) : 0;
-          return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-            <span style="width:30px;height:30px;flex:0 0 auto">${PLANT_ART(s, 30)}</span>
-            <div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:.86rem"><b style="font-weight:600">${s.name}</b><span style="color:var(--muted)">${tot ? ar(pct) + '% صح' : 'لسه'}</span></div>
-            <div class="bar"><i style="width:${pct}%;background:${s.color}"></i></div></div></div>`;
-        }).join('')}
-      </div>
-
       <div class="section-title">محتاج تدريب</div>
       <div class="card pad">
         ${weakest ? `<b style="font-family:var(--display)">${weakest.s.name}</b>
-          <p style="color:var(--muted);font-size:.9rem;margin:4px 0 8px">نسبة الإجابات الصح ${ar(Math.round(weakest.acc * 100))}%. أسهل حاجة تعملها معاه في البيت:</p>
+          <p style="color:var(--muted);font-size:.9rem;margin:4px 0 8px">أقل مهارة اتدرب عليها الأسبوع ده. أسهل حاجة تعملها معاه في البيت:</p>
           <div class="note">${C.HOME_IDEAS[weakest.s.id]}</div>`
         : `<p style="color:var(--muted);font-size:.9rem">لسه مفيش بيانات كفاية. خلّيه يلعب محطتين وأنا أقولك على نقطة يشتغل عليها.</p>`}
       </div>
