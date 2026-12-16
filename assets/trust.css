@@ -1,0 +1,99 @@
+/* بستان — صفحات الثقة (خصوصية، شروط، تواصل، استرجاع، أسئلة، باقات) */
+/* بتمد على landing.css: نفس الخطوط والألوان والأزرار والكروت */
+
+.trust body, body.trust{background:var(--paper)}
+
+.doc{padding:30px 0 64px}
+.doc .wrap{max-width:840px}
+.doc.wide .wrap{max-width:1040px}
+.doc .lead{color:var(--muted);font-size:1.02rem;max-width:64ch;margin-bottom:6px}
+.crumb{font-size:.86rem;color:var(--muted);margin:0 0 10px}
+.crumb a{color:var(--green)}
+.doc h1{font-size:clamp(1.75rem,4.2vw,2.35rem);margin-bottom:6px;letter-spacing:-.01em}
+.doc .updated{font-size:.86rem;color:var(--muted);margin-bottom:20px}
+.doc h2{font-size:1.2rem;margin:32px 0 8px;font-family:var(--display)}
+.doc h3{font-size:1.04rem;margin:0 0 4px;font-family:var(--display)}
+.doc p,.doc li{color:#3E4E46;font-size:1rem;line-height:1.85}
+.doc p{margin:0 0 10px}
+.doc ul,.doc ol{padding-inline-start:22px;margin:6px 0 12px}
+.doc li{margin-bottom:7px}
+.doc a.inline{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.doc a.inline:hover{color:var(--green-d)}
+
+.summary{background:#EDF6F0;border:1px solid #CFE6D8;border-radius:22px;padding:16px 20px;margin:18px 0 6px}
+.summary h2{margin:0 0 6px;font-size:1.02rem;color:var(--green-d);font-family:var(--display)}
+.summary ul{margin:0;padding-inline-start:18px}
+.summary li{color:#2C4A3C;font-size:.95rem;line-height:1.8;margin-bottom:4px}
+.summary b{color:#1B4A38}
+
+.note{background:#FFF4E0;border:1px solid #F0DDB6;border-radius:18px;padding:14px 16px;margin:18px 0;font-size:.95rem;color:#6B5636;line-height:1.8}
+.note b{color:#4A3A20}
+
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 4px}
+.hub a.card{display:block;transition:transform .12s ease,box-shadow .12s ease}
+.hub a.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(32,50,43,.1)}
+.hub a.card b{font-family:var(--display);font-size:1.02rem;display:block;margin-bottom:3px;color:var(--ink)}
+.hub a.card span{font-size:.9rem;color:var(--muted);line-height:1.65;display:block}
+
+.draft{display:inline-block;font-size:.72rem;font-weight:600;background:#FFF0D4;color:#8A5A12;border:1px solid #EFD9A8;
+  border-radius:999px;padding:3px 10px;margin-inline-start:8px;vertical-align:middle;font-family:var(--body)}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 8px;align-items:start}
+.plans .plan{padding:20px}
+.plans .plan h3{font-size:1.12rem;margin-bottom:2px}
+.plans .plan .num{font-size:1.9rem}
+.plans .plan .num span{font-size:.86rem;font-family:var(--body);font-weight:400;color:var(--muted);margin-inline-start:2px}
+.plans .plan .psub{font-size:.82rem;color:var(--muted);line-height:1.6;min-height:2.6em}
+.plans .plan ul{font-size:.88rem;line-height:1.8;margin-top:8px}
+.plans .plan li{margin-bottom:4px}
+.btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none!important;transform:none!important}
+
+table.cmp{width:100%;border-collapse:collapse;margin:14px 0 8px;font-size:.92rem;background:var(--card);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden}
+table.cmp th,table.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;line-height:1.6}
+table.cmp th{background:#F7EEDF;font-family:var(--display);font-size:.88rem;font-weight:700}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{color:#4A5A52}
+table.cmp td.yes{color:var(--green);font-weight:600}
+table.cmp td.no{color:#B4432F;font-weight:600}
+
+.cform{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin:16px 0 8px;box-shadow:0 10px 26px rgba(32,50,43,.06)}
+.cform label{display:block;font-size:.92rem;color:#3E4E46;margin-bottom:14px;font-family:var(--display);font-weight:600}
+.cform input,.cform select,.cform textarea{display:block;width:100%;margin-top:6px;font-family:var(--body);font-size:1rem;
+  color:var(--ink);background:#FFFCF5;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+.cform input:focus,.cform select:focus,.cform textarea:focus{border-color:var(--green);background:#fff}
+.cform textarea{resize:vertical;line-height:1.7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cform .hint{font-size:.84rem;color:var(--muted);margin:-4px 0 14px}
+.cactions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cactions .btn{padding:12px 22px;min-height:48px;font-size:.98rem}
+.cok{margin:14px 0 0;font-size:.92rem;color:var(--green-d);background:#EDF6F0;border:1px solid #CFE6D8;border-radius:14px;padding:10px 14px}
+
+/* الفوتر الموسّع */
+footer.tfoot{padding:40px 0 30px;border-top:1px solid var(--line);background:#FFFCF5;color:var(--muted);font-size:.9rem}
+.tfoot .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:22px}
+.fbrand p{font-size:.88rem;line-height:1.75;margin-top:10px;max-width:30ch}
+.fcol{display:flex;flex-direction:column;gap:7px}
+.fcol b{font-family:var(--display);color:var(--ink);font-size:.95rem;margin-bottom:2px}
+.fcol a{color:#4A5A52;font-size:.9rem}
+.fcol a:hover{color:var(--green)}
+.fcol .soon{color:#9A8F7C;font-size:.9rem;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fcol .soon small{font-size:.7rem;background:#F1E7D6;color:#8A6A3A;border-radius:999px;padding:1px 8px}
+.fbottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;padding-top:16px;
+  border-top:1px solid var(--line);font-size:.82rem;color:#8A8478}
+
+@media(max-width:860px){
+  .doc{padding:20px 0 48px}
+  .hub,.row2{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr}
+  .tfoot .fgrid{grid-template-columns:1fr 1fr;gap:18px}
+  .fbrand{grid-column:1/-1}
+  table.cmp{font-size:.84rem}
+  table.cmp th,table.cmp td{padding:8px 9px}
+}
+
+/* علامة الفتح والقفل على الأسئلة */
+.doc details summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.doc details summary::after{content:'+';flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:#EDF6F0;
+  color:var(--green);display:grid;place-items:center;font-weight:700;font-size:1.05rem;line-height:1}
+.doc details[open] summary::after{content:'−'}

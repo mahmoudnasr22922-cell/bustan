@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تواصل معنا · بستان</title>
+<meta name="description" content="تواصل مع بستان: بريد مباشر، ومدة الرد، ونموذج رسالة بيفتح برنامج البريد على جهازك.">
+<meta name="theme-color" content="#FFF7EC">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/landing.css">
+<link rel="stylesheet" href="../assets/trust.css">
+</head>
+<body class="trust">
+
+<header><div class="wrap">
+  <a class="logo" href="../"><img src="../assets/art/bird-wave.webp" alt="" style="display:block;width:40px;height:40px;object-fit:contain"> بستان</a>
+  <nav class="top">
+    <a href="plans.html">الباقات</a>
+    <a href="faq.html">أسئلة الأهل</a>
+    <a href="contact.html">تواصل معنا</a>
+  </nav>
+  <a class="btn green" href="../app.html?demo=1#/home">جرّب دلوقتي</a>
+</div></header>
+
+<main class="doc"><div class="wrap">
+  <p class="crumb"><a href="./">الثقة والأمان</a> · تواصل معنا</p>
+  <h1>تواصل معنا</h1>
+  <p class="updated">بنقرا كل رسالة بنفسنا، وبنرد خلال يومي عمل.</p>
+
+  <div class="grid3" style="margin:22px 0 6px">
+    <div class="card"><h3>البريد</h3><p><a class="inline" href="mailto:mahmoudnasr22922@gmail.com">mahmoudnasr22922@gmail.com</a></p></div>
+    <div class="card"><h3>مدة الرد</h3><p>يومي عمل، وأحيانًا أكتر لو الرسالة محتاجة مراجعة.</p></div>
+    <div class="card"><h3>الخصوصية</h3><p>لو الرسالة عن خصوصية طفلك، اكتب كلمة «خصوصية» في الموضوع.</p></div>
+  </div>
+
+  <h2>ابعت لنا رسالة</h2>
+  <p>املأ الخانات، والزر هيفتح برنامج البريد على جهازك برسالة جاهزة، وإنت اللي بتضغط «إرسال» من عنده. الموقع نفسه مش بيستقبل ولا بيخزّن أي حاجة بتكتبها هنا.</p>
+
+  <form class="cform" id="cform" novalidate>
+    <div class="row2">
+      <label>اسمك <input name="name" type="text" autocomplete="name" placeholder="اسمك"></label>
+      <label>بريدك <input name="email" type="email" autocomplete="email" placeholder="عشان نرد عليك"></label>
+    </div>
+    <label>نوع الرسالة
+      <select name="topic">
+        <option>سؤال عن الباقات</option>
+        <option>مشكلة تقنية</option>
+        <option>اقتراح أو فكرة</option>
+        <option>سؤال عن الخصوصية</option>
+        <option>حاجة تانية</option>
+      </select>
+    </label>
+    <label>رسالتك <textarea name="msg" rows="6" placeholder="اكتب هنا"></textarea></label>
+    <p class="hint">من غير ما تكتب اسم طفلك أو أي بيانات عنه. لو محتاج تكلّمنا عن مشكلة في حسابه، وصف المشكلة بس.</p>
+    <div class="cactions">
+      <button class="btn green" type="submit">افتح البريد برسالة جاهزة</button>
+      <a class="btn ghost" href="faq.html">شوف أسئلة الأهل الأول</a>
+    </div>
+    <p class="cok" id="cok" hidden>تمام، الرسالة جاهزة في برنامج البريد. اضغط «إرسال» من هناك.</p>
+  </form>
+
+  <h2>حاجات بنسألها كتير</h2>
+  <details><summary>إزاي أطلب نسخة احتياطية من بيانات طفلي؟</summary><p>من ركن بابا وماما جوّه التطبيق، فيه زر «نسخة احتياطية من بيانات الطفل» بينزّل ملف على جهازك.</p></details>
+  <details><summary>عايز أمسح كل بيانات طفلي</summary><p>من ركن بابا وماما → «مسح كل البيانات». أو امسح بيانات الموقع من إعدادات المتصفح.</p></details>
+  <details><summary>عندي فكرة للعبة أو حكاية</summary><p>ابعتها. إحنا بنختار المحتوى الجديد من الاقتراحات اللي بتوصلنا، وبنرد على كل فكرة.</p></details>
+</div></main>
+
+<script>
+(function () {
+  var f = document.getElementById('cform');
+  var ok = document.getElementById('cok');
+  var to = 'mahmoudnasr22922@gmail.com';
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = (f.name.value || '').trim();
+    var mail = (f.email.value || '').trim();
+    var topic = f.topic.value;
+    var msg = (f.msg.value || '').trim();
+    var subject = '[' + topic + '] رسالة من موقع بستان';
+    var body = 'الموضوع: ' + topic + '\n' + 'الاسم: ' + (name || '—') + '\n' + 'البريد: ' + (mail || '—') + '\n\n' + msg;
+    location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    ok.hidden = false;
+  });
+})();
+</script>
+
+<footer class="tfoot"><div class="wrap">
+  <div class="fgrid">
+    <div class="fbrand">
+      <div class="logo" style="font-size:1.15rem"><img src="../assets/art/bird-wave.webp" alt="" style="display:block;width:34px;height:34px;object-fit:contain"> بستان</div>
+      <p>ألعاب وحكايات بصوت هادي للأطفال من 3 سنين، بوقت تحدده إنت، ومن غير إعلانات ولا تسجيل.</p>
+    </div>
+    <div class="fcol"><b>بستان</b>
+      <a href="../">الصفحة الرئيسية</a>
+      <a href="../app.html?demo=1#/home">جرّب البستان</a>
+      <a href="plans.html">الباقات</a>
+      <a href="faq.html">أسئلة الأهل</a>
+    </div>
+    <div class="fcol"><b>الثقة والأمان</b>
+      <a href="privacy.html">سياسة الخصوصية</a>
+      <a href="terms.html">شروط الاستخدام</a>
+      <a href="refunds.html">الإلغاء والاسترجاع</a>
+      <a href="contact.html">تواصل معنا</a>
+    </div>
+    <div class="fcol"><b>القناة</b>
+      <span class="soon">قناة بستان على يوتيوب <small>قريبًا</small></span>
+      <a href="contact.html">اقتراح أو سؤال</a>
+    </div>
+  </div>
+  <div class="fbottom">
+    <span>بستان · نسخة أولى للتجربة · 2026</span>
+    <span>مفيش إعلانات · مفيش تتبع · بيانات الطفل على جهازه</span>
+  </div>
+</div></footer>
+
+</body>
+</html>
