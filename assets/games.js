@@ -111,7 +111,7 @@
       return {
         prompt: 'إيه اللي جاي بعد كده؟',
         helper: seq.steps.slice(0, at).join(' ← '),
-        speak: null,
+        speak: 'إيه اللي جاي بعد كده؟',
         options: shuffle([target, ...uniq]).map((v) => ({ html: `<span style="font-size:1.05rem">${esc(v)}</span>`, correct: v === target })),
       };
     }
@@ -119,7 +119,7 @@
     return {
       prompt: s.q,
       helper: 'فكّر شوية وجاوب',
-      speak: null,
+      speak: s.q,
       options: shuffle([s.right, ...s.wrong]).map((v) => ({ html: `<span style="font-size:1rem">${esc(v)}</span>`, correct: v === s.right })),
     };
   }

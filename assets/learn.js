@@ -7,6 +7,7 @@
   const PATH = ['letters', 'numbers', 'colors', 'shapes'];
   const lessonsOf = (id) => (C.LESSONS && C.LESSONS[id]) || [];
   const KIND = { letters: 'حروف', numbers: 'أرقام', colors: 'ألوان', shapes: 'أشكال' };
+  const NUM_WORD = ['واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
 
   /* كل كلام الدروس لازم يطلع من مقطع مسجّل (assets/audio/say). لو مفيش مقطع، بنسكت
      بدل ما صوت المتصفح ينطق غلط. */
@@ -143,11 +144,11 @@
     let phase = 'teach', qi = 0, correct = 0, qs = [];
     const total = 3;
 
-    /* إيه اللي بيتقال في شاشة التعلّم: الحروف بتقول الكلمة (مقطع مسجّل)،
-       الأرقام بتقول «عدّهم بصوت عالي»، والألوان والأشكال صوتها في سؤال المحاولة */
+    /* إيه اللي بيتقال في شاشة التعلّم: الحروف بتقول الكلمة، والأرقام بتقول اسم
+       الرقم، والألوان والأشكال صوتها في سؤال المحاولة — كله من مقاطع مسجّلة */
     function sayText() {
       if (id === 'letters') return l.word;
-      if (id === 'numbers') return 'عدّهم بصوت عالي';
+      if (id === 'numbers') return NUM_WORD[l.n - 1] || null;
       return null;
     }
 

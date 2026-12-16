@@ -270,8 +270,8 @@
     if (!state.settings.sound) return;
     stopSay();
     const clip = global.VOICE && global.VOICE.get ? global.VOICE.get(text) : null;
-    if (clip && playClip(clip, text)) return;
-    speakFallback(text);
+    if (clip) playClip(clip, text);
+    /* مفيش مقطع مسجّل؟ بنسكت. صوت المتصفح ممنوع في بستان: بينطق العربي غلط. */
   }
   const canSpeak = () => !!((global.VOICE && global.VOICE.count) || 'speechSynthesis' in window);
   const voiceInfo = () => ({
