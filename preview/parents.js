@@ -29,11 +29,11 @@
     '.pb-ach .dot{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;font-size:.95rem}',
     '.pb-ach b{font-weight:600;font-size:.92rem;display:block}',
     '.pb-ach small{color:var(--muted);font-size:.76rem}',
-    '.pb-day{display:grid;grid-template-columns:56px 1fr 46px;align-items:center;gap:8px;padding:6px 0;font-size:.86rem}',
+    '.pb-day{display:grid;grid-template-columns:54px 1fr 54px;align-items:center;gap:8px;padding:6px 0;font-size:.86rem}',
     '.pb-day .dn{color:var(--muted);font-size:.8rem}',
     '.pb-day .tr{height:10px;background:#F4E8D3;border-radius:999px;overflow:hidden}',
     '.pb-day .tr i{display:block;height:100%;border-radius:999px;background:var(--green)}',
-    '.pb-day .mm{text-align:left;font-weight:600;font-size:.82rem}',
+    '.pb-day .mm{text-align:left;font-weight:600;font-size:.8rem;padding-left:2px}',
     '.pb-day .sk{grid-column:2 / 4;color:var(--muted);font-size:.74rem;margin-top:-2px}',
     '.pb-day.rest .tr i{background:#DCE6DE}',
     '.pb-skill{display:flex;align-items:center;gap:10px;margin-bottom:12px}',
@@ -54,8 +54,10 @@
     '.cert-screen{position:fixed;inset:0;background:#F1E6D2;z-index:60;overflow:auto;padding:14px 12px 28px}',
     '.cert-bar{max-width:1000px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
     '.cert-bar .sp{flex:1}',
-    '.cert-sheet{max-width:1000px;margin:0 auto;background:#FFFBF3;border:10px solid var(--gold);border-radius:18px;box-shadow:0 18px 50px rgba(32,50,43,.18);padding:26px 30px;position:relative;overflow:hidden;aspect-ratio:297/210;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}',
-    '.cert-sheet:before{content:"";position:absolute;inset:10px;border:2px solid #E8D3A8;border-radius:10px;pointer-events:none}',
+    '.cert-sheet{max-width:1000px;margin:0 auto;background:#FFFBF3;border:10px solid var(--gold);border-radius:18px;box-shadow:0 18px 50px rgba(32,50,43,.18);padding:22px 26px 16px;position:relative;overflow:hidden;aspect-ratio:297/210;display:flex;flex-direction:column;text-align:center}',
+    '.cert-sheet:before{content:"";position:absolute;inset:8px;border:2px solid #E8D3A8;border-radius:10px;pointer-events:none}',
+    '.cert-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}',
+    '.cert-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;width:100%}',
     '.cert-brand{font-family:var(--display);font-size:1rem;letter-spacing:.5px;color:#8A6A3A}',
     '.cert-title{font-family:var(--display);font-size:2.4rem;margin:6px 0 0;color:var(--ink)}',
     '.cert-sub{color:var(--muted);font-size:.86rem;margin-top:2px}',
@@ -63,9 +65,9 @@
     '.cert-track{font-size:1.05rem;color:var(--ink);margin-top:6px}',
     '.cert-track b{color:#1F6B4F}',
     '.cert-meta{display:flex;gap:26px;justify-content:center;margin-top:14px;font-size:.86rem;color:var(--muted);flex-wrap:wrap}',
-    '.cert-seal{position:absolute;left:34px;bottom:30px;width:96px;height:96px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;color:#8A6A3A;font-size:.7rem;text-align:center;line-height:1.3;background:#FFF6E2}',
-    '.cert-art{position:absolute;right:26px;bottom:22px;width:92px;height:92px;opacity:.95}',
-    '.cert-foot{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--muted);font-size:.72rem}',
+    '.cert-seal{flex:0 0 auto;width:clamp(58px,9vw,92px);height:clamp(58px,9vw,92px);border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;color:#8A6A3A;font-size:clamp(.5rem,1.1vw,.72rem);text-align:center;line-height:1.3;background:#FFF6E2}',
+    '.cert-art{flex:0 0 auto;width:clamp(52px,8vw,86px);height:clamp(52px,8vw,86px);opacity:.95}',
+    '.cert-foot{flex:1;text-align:center;color:var(--muted);font-size:clamp(.6rem,1.2vw,.74rem);padding:0 6px 4px}',
     '@media print{',
     ' body.cert-printing #app,body.cert-printing .nav,body.cert-printing .toast,body.cert-printing .cert-bar{display:none !important}',
     ' body.cert-printing{background:#fff}',
@@ -73,7 +75,7 @@
     ' body.cert-printing .cert-sheet{box-shadow:none;border-color:#E0B94F;max-width:none;width:100%;border-radius:0;aspect-ratio:auto;height:186mm}',
     ' @page{size:A4 landscape;margin:8mm}',
     '}',
-    '@media (max-width:420px){.cert-title{font-size:1.7rem}.cert-name{font-size:2rem}.cert-sheet{aspect-ratio:auto;padding:22px 16px 40px}.cert-seal{width:70px;height:70px;left:16px;bottom:14px;font-size:.6rem}.cert-art{width:64px;height:64px;right:14px;bottom:12px}}'
+    '@media (max-width:520px){.cert-title{font-size:1.75rem}.cert-name{font-size:2.1rem}.cert-sheet{aspect-ratio:auto;padding:18px 14px 12px}.cert-track{font-size:.95rem}.cert-meta{gap:12px;font-size:.78rem}.cert-screen{padding:10px 8px 22px}}'
   ].join('\n');
   function style() {
     if (document.getElementById('bustan-parents-css')) return;
@@ -246,15 +248,17 @@
       '<button class="btn ghost sm" data-cert-png="1">تحميل صورة</button>' +
       '<button class="btn green sm" data-cert-print="1">طباعة / حفظ PDF</button></div>' +
       '<div class="cert-sheet">' +
+      '<div class="cert-body">' +
       '<div class="cert-brand">بستان · يتعلّم ويلعب في الوقت اللي إنت تحدده</div>' +
       '<div class="cert-title">شهادة إنجاز</div>' +
-      '<div class="cert-sub">بتتقدّم لـ</div>' +
+      '<div class="cert-sub">تُمنح لـ</div>' +
       '<div class="cert-name">' + esc(c.name) + '</div>' +
       '<div class="cert-track">لإتمام مسار <b>' + esc(s.name) + '</b> كامل</div>' +
       '<div class="cert-meta"><span>' + ar(s.stations) + ' محطة</span><span>' + ar(p.stars) + ' نجمة</span><span>' + esc(dateLong(at)) + '</span></div>' +
-      '<div class="cert-seal">بستان<br>★<br>إنجاز</div>' +
-      '<div class="cert-art">' + V.PLANT_ART(s, 92) + '</div>' +
+      '</div>' +
+      '<div class="cert-bottom"><div class="cert-seal">بستان<br>★<br>إنجاز</div>' +
       '<div class="cert-foot">' + esc(c.name) + ' · ' + esc(s.name) + ' · ' + esc(dateLong(at)) + '</div>' +
+      '<div class="cert-art">' + V.PLANT_ART(s, 80) + '</div></div>' +
       '</div></div>');
     document.body.appendChild(scr);
     scr.querySelector('[data-cert-back]').onclick = () => { document.body.classList.remove('cert-printing'); scr.remove(); };
