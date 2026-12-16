@@ -583,7 +583,8 @@ a{color:inherit}
   padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .band-card b{font-family:var(--display);font-size:.92rem}
 .band-card small{color:var(--muted);font-size:.7rem}
-.band-card span{font-size:.66rem;color:var(--muted);line-height:1.45;margin-top:2px}
+.band-card{min-height:104px;justify-content:flex-start}
+.band-card span{font-size:.64rem;color:var(--muted);line-height:1.4;margin-top:2px}
 .band-card.on{background:#EAF5EE;border-color:#BEDDC9}
 .band-card .pill{position:absolute;top:-9px;inset-inline-start:50%;transform:translateX(-50%);font-size:.58rem;white-space:nowrap}
 .btn svg{width:20px;height:20px;flex:0 0 auto}

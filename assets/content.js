@@ -145,13 +145,13 @@
   /* كل حي: أعماره، ترتيب المهارات المناسب له، وسِكة الصعوبة (offset) */
   const AGE_BANDS = [
     { id: 'buds', name: 'البراعم', age: '3–4', years: [3, 4], offset: -1,
-      line: 'حكايات قصيرة، ألوان وأشكال، وعدّ لحد خمسة.',
+      line: 'ألوان وأشكال وحكايات قصيرة.',
       skills: ['colors', 'shapes', 'memory', 'letters', 'numbers', 'code'] },
     { id: 'flowers', name: 'الزهور', age: '5–6', years: [5, 6], offset: 0,
-      line: 'حروف وكلمات، حساب لحد عشرة، وذاكرة.',
+      line: 'حروف وكلمات وحساب.',
       skills: ['letters', 'numbers', 'colors', 'patterns', 'memory', 'code'] },
     { id: 'stars', name: 'النجوم', age: '7+', years: [7, 8, 9, 10], offset: 1,
-      line: 'قراءة وكتابة، جمع وطرح، ومنطق وعلوم.',
+      line: 'قراءة وكتابة ومنطق وعلوم.',
       skills: ['letters', 'numbers', 'patterns', 'code', 'shapes', 'memory'] },
   ];
 
