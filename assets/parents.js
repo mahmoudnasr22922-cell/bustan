@@ -314,6 +314,7 @@
 
   /* ================= ربط مع الشاشات الموجودة ================= */
   function injectCard() {
+    style();
     const v = view(); if (!v) return;
     if (!v.querySelector('[data-sess]')) return;
     if (v.querySelector('[data-pbcard]')) return;
