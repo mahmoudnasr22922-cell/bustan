@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معاينة · استرجاع الرقم السري · بستان</title>
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .proto-bar{background:#20322B;color:#FFF8EC;font-size:.76rem;padding:7px 10px;text-align:center}
+  .proto-bar b{color:#F5B93B}
+  .steps{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:9px 10px;background:#FFF3DC;border-bottom:1px solid var(--line);justify-content:center}
+  .steps button{border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:#FFFDF8;color:#6C7A72;font-size:.72rem}
+  .steps button.on{background:var(--green);color:#FFF8EC;border-color:var(--green)}
+  .screen{display:none}
+  .screen.on{display:block}
+  .lock-art{width:78px;height:78px;margin:0 auto}
+  .warn{background:#FFF4E0;border:1px solid #F0DDB6;color:#6B5636;border-radius:16px;padding:12px 14px;font-size:.86rem;line-height:1.75;margin:12px 0}
+  .warn b{color:#4A3A20}
+  .quiet{color:var(--muted);font-size:.84rem;text-align:center;line-height:1.7;margin-top:10px}
+  .linkish{display:inline-block;color:var(--green);font-weight:600;font-size:.92rem;text-decoration:underline;text-underline-offset:3px;background:none}
+  .code{font-family:var(--display);font-size:1.5rem;letter-spacing:.12em;background:#FFF3DC;border:1.5px dashed #E0C79A;
+    border-radius:16px;padding:14px;text-align:center;margin:6px 0 10px;direction:ltr;color:#4A3A20}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chk{display:flex;gap:8px;align-items:flex-start;font-size:.86rem;color:#4A5A52;margin:12px 0}
+  .chk input{margin-top:4px}
+  .pick{display:block;width:100%;text-align:right;padding:13px 14px;border-radius:var(--r-md);border:1.5px solid var(--line);
+    background:#FFFDF8;font-size:.98rem;margin-bottom:8px}
+  .pick small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:6px}
+  .stats b{display:block;font-family:var(--display);font-size:1.35rem;color:var(--green)}
+  .stats small{color:var(--muted);font-size:.76rem}
+  .hint{margin:8px 0 0;font-size:.84rem;color:var(--muted)}
+  .field select{width:100%;padding:13px 14px;border-radius:var(--r-md);border:1.5px solid var(--line);
+    background:#FFFDF8;font-family:var(--body);font-size:1rem;color:var(--ink);appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#8A7A5E 50%),linear-gradient(135deg,#8A7A5E 50%,transparent 50%);
+    background-position:18px 22px,24px 22px;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+</style>
+</head>
+<body>
+<div class="proto-bar">معاينة تصميم · استرجاع الرقم السري · <b>مش شغال في التطبيق</b></div>
+<div class="steps" id="steps">
+  <button data-s="s1" class="on">1 · القفل</button>
+  <button data-s="s2">2 · نسيت</button>
+  <button data-s="s3">3 · جديد</button>
+  <button data-s="s4">4 · سؤال</button>
+  <button data-s="s5">5 · الكود</button>
+  <button data-s="s6">6 · تنبيه</button>
+</div>
+
+<div id="app">
+
+  <main class="view">
+
+    <!-- 1 -->
+    <section class="screen on" id="s1">
+      <div class="topbar"><div class="hello">ركن بابا وماما<small>اكتب الرقم السري</small></div></div>
+      <div class="pin-wrap card pad">
+        <div class="lock-art">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="22" y="46" width="56" height="40" rx="12" fill="#F5B93B"/>
+            <path d="M34 46V34a16 16 0 0 1 32 0v12" fill="none" stroke="#1F6B4F" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="50" cy="64" r="5" fill="#20322B"/><rect x="48" y="66" width="4" height="9" rx="2" fill="#20322B"/>
+          </svg>
+        </div>
+        <div class="pin-dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="pin-pad">
+          <button>1</button><button>2</button><button>3</button>
+          <button>4</button><button>5</button><button>6</button>
+          <button>7</button><button>8</button><button>9</button>
+          <button class="fn">مسح</button><button>0</button><button class="fn">تم</button>
+        </div>
+        <button class="linkish" style="margin-top:16px" data-go="s2">نسيت الرقم السري؟</button>
+      </div>
+      <p class="quiet">الجديد هنا سطر واحد بس تحت لوحة الأرقام. مفيش أي تغيير في شكل الشاشة.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="screen" id="s2">
+      <div class="topbar"><div class="hello">نسيت الرقم السري<small>طريقتين، وكل واحدة لوحدها كفاية</small></div></div>
+      <div class="card pad">
+        <b style="font-family:var(--display)">سؤال الأمان</b>
+        <p class="hint">اسم أول مدرسة للطفل؟</p>
+        <div class="field"><input placeholder="الإجابة"></div>
+        <button class="btn green wide">تحقّق</button>
+      </div>
+      <div class="card pad" style="margin-top:12px">
+        <b style="font-family:var(--display)">كود الاسترجاع</b>
+        <p class="hint">الكود اللي ظهرلك مرة واحدة وقت ما ظبطت الرقم.</p>
+        <div class="field"><input placeholder="BST-4K7Q-2M9X" style="direction:ltr;text-align:left"></div>
+        <button class="btn ghost wide">تحقّق بالكود</button>
+      </div>
+      <p class="quiet">3 محاولات غلط ورا بعض = قفل 5 دقايق.<br>ومفيش أي طريق تالت، ومفيش حاجة بتتبعت لسيرفر.</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="screen" id="s3">
+      <div class="topbar"><div class="hello">تمام، إنت جوه<small>اختار رقم سري جديد</small></div></div>
+      <div class="pin-wrap card pad">
+        <div class="pin-dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="pin-pad">
+          <button>1</button><button>2</button><button>3</button>
+          <button>4</button><button>5</button><button>6</button>
+          <button>7</button><button>8</button><button>9</button>
+          <button class="fn">مسح</button><button>0</button><button class="fn">تم</button>
+        </div>
+      </div>
+      <div class="warn">الكود القديم بيتلغي أول ما تحفظ الرقم الجديد، وبيتولّد كود جديد. التقدم والشهادات مش بيتلمسوا.</div>
+    </section>
+
+    <!-- 4 -->
+    <section class="screen" id="s4">
+      <div class="topbar"><div class="hello">قبل ما تخلص<small>خطوتين صغيرين، وخلاص</small></div></div>
+      <div class="card pad">
+        <div class="field">
+          <label>سؤال الأمان</label>
+          <select>
+            <option>اسم أول مدرسة للطفل</option>
+            <option>اسم الشارع اللي ساكنين فيه</option>
+            <option>اسم حيوان ربّيته</option>
+            <option>مدينة الميلاد</option>
+            <option>اسم أقرب صديق للطفل</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>الإجابة</label>
+          <input placeholder="حاجة إنت فاكرها ومش هتتغير">
+        </div>
+        <div class="warn">الإجابة بتتحفظ مشفّرة على الجهاز، ومش بتتبعت لحد. اختار حاجة ثابتة مش هتتغير.</div>
+        <button class="btn green wide" data-go="s5">كمّل</button>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="screen" id="s5">
+      <div class="topbar"><div class="hello">كود الاسترجاع<small>هيتعرض مرة واحدة بس</small></div></div>
+      <div class="card pad">
+        <div class="code">BST-4K7Q-2M9X</div>
+        <div class="row2">
+          <button class="btn ghost sm">انسخ الكود</button>
+          <button class="btn ghost sm">نزّل ملف</button>
+        </div>
+        <div class="warn"><b>اكتبه أو صوّره دلوقتي.</b> بعد ما تقفل الشاشة دي مش هيتعرض تاني، وإحنا مش قادرين نجيبه لك.</div>
+        <label class="chk"><input type="checkbox" checked> حفظت الكود في مكان آمن</label>
+        <button class="btn green wide">خلصت</button>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="screen" id="s6">
+      <div class="topbar"><div class="hello">ركن بابا وماما<small>كل الأرقام من لعب ليان الحقيقي</small></div></div>
+      <div class="warn" style="border-color:#E8C88C;background:#FFF0D4">
+        <b>رقمك السري مفيش له استرجاع لسه.</b><br>
+        لو نسيته، مش هتقدر تدخل ركن الأهل، وهتخسر تقدم ليان.
+        <button class="linkish" style="margin-top:6px" data-go="s4">ظبط سؤال أمان وكود دلوقتي</button>
+      </div>
+      <div class="card pad">
+        <b style="font-family:var(--display);font-size:1.02rem">هذا الأسبوع مع ليان</b>
+        <div class="stats">
+          <div><b>42</b><small>دقيقة</small></div>
+          <div><b>9</b><small>محطة</small></div>
+          <div><b>4/7</b><small>أيام</small></div>
+        </div>
+      </div>
+      <p class="quiet">التنبيه بيظهر لحد ما يظبط الاسترجاع، وبيختفي بعدها.</p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll('#steps button');
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+    btns.forEach(function (b) { b.classList.toggle('on', b.dataset.s === id); });
+    window.scrollTo(0, 0);
+    var v = document.querySelector('.view'); if (v) v.scrollTop = 0;
+  }
+  btns.forEach(function (b) { b.onclick = function () { show(b.dataset.s); }; });
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { show(b.dataset.go); }; });
+  var want = new URLSearchParams(location.search).get('s') || (location.hash ? location.hash.slice(1) : '');
+  if (want && document.querySelector('#' + want)) show(want);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+  var v = document.querySelector('.view'); if (v) v.scrollTop = 0;
+})();
+</script>
+</body>
+</html>
