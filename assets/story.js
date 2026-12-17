@@ -111,6 +111,7 @@
       imgEl.src = src; bgEl.src = src; swayEl.src = src;
       imgEl.style.objectPosition = cur().pos || '50% 50%';
       swayEl.style.objectPosition = imgEl.style.objectPosition;
+      swayEl.style.display = cur().img ? 'none' : '';
       setClip(src);
     }
 
