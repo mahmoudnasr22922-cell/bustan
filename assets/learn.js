@@ -21,7 +21,7 @@
   /* ---------- رسم الدرس ---------- */
   function bigArt(skillId, l) {
     if (skillId === 'letters') {
-      return `<div class="lesson-big"><span class="ch">${glyph(l.big)}</span><span class="wd">${esc(l.word)}${l.w2 ? ' · ' + esc(l.w2) : ''}</span></div>`;
+      return `<div class="lesson-big"><span class="ch">${glyph(l.big)}</span><span class="wd">${esc(l.word)}${l.w2 ? ' · ' + (hasClip(l.w2) ? `<button class="wd-btn" data-w2="${esc(l.w2)}">${esc(l.w2)}</button>` : esc(l.w2)) : ''}</span></div>`;
     }
     if (skillId === 'numbers') {
       const dots = Array.from({ length: l.n }, (_, i) => `<span class="dot-flower">${A.flower(['#E4713C', '#8B5FB0', '#C2456B', '#2F6FBF', '#3E9B4F'][i % 5])}</span>`).join('');
@@ -167,6 +167,8 @@
       view().querySelector('[data-act="quit"]').onclick = () => (location.hash = '#/learn/' + id);
       const hear = view().querySelector('[data-act="hear"]');
       if (hear) hear.onclick = () => speakClip(sayText());
+      const w2b = view().querySelector('[data-w2]');
+      if (w2b) w2b.onclick = () => speakClip(w2b.dataset.w2);
       view().querySelector('[data-act="go"]').onclick = () => { phase = 'check'; qs = [checkQ(id, l), checkQ(id, l), checkQ(id, l)]; paintQ(); };
       speakClip(sayText());
     }
