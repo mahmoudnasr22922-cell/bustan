@@ -14,14 +14,9 @@
   const hasClip = (t) => !!(t && global.VOICE && global.VOICE.has && global.VOICE.has(t));
   const speakClip = (t) => { if (hasClip(t) && Store.state.settings.sound) Store.say(t); };
 
-  /* بعض المتصفحات بترسم الهمزة فوق الألف بعيدة عن الحرف، فبيبان مكسور. عشان كده
-     بنرسم الألف والهمزة كل واحدة لوحدها ونحط الهمزة في مكانها، فيطلع «أ» مظبوط في أي متصفح. */
-  const HAMZA = { 'أ': 'ا', 'إ': 'ا' };
-  const glyph = (t) => {
-    const base = HAMZA[t];
-    if (!base) return esc(t);
-    return `<span class="gx">${esc(base)}<i class="gm">ء</i></span>`;
-  };
+  /* اسم الدرس بيتعرض بالحرف نفسه («حرف أ») مش باسمه («حرف ألف»)، والهمزة بتترسم لازقة */
+  const glyph = Store.glyph;
+  const titleHtml = (t) => [...String(t || '')].map((ch) => glyph(ch)).join('');
 
   /* ---------- رسم الدرس ---------- */
   function bigArt(skillId, l) {
@@ -156,13 +151,13 @@
       const dots = Array.from({ length: total }, (_, i) => `<i class="${phase === 'teach' ? '' : i < qi ? 'done' : i === qi ? 'now' : ''}"></i>`).join('');
       return `<div class="play-head">
         <button class="round-btn" data-act="quit">${I('back')}</button>
-        <span style="font-family:var(--display);font-weight:700;font-size:.95rem">${esc(l.title)}</span>
+        <span style="font-family:var(--display);font-weight:700;font-size:.95rem">${titleHtml(l.title)}</span>
         <div class="dots">${dots}</div></div>`;
     }
 
     function teach() {
       view().innerHTML = `<div class="play">${head()}<div class="play-body">
-        <div class="prompt">${esc(l.title)}</div>
+        <div class="prompt">${titleHtml(l.title)}</div>
         <div class="helper">${id === 'letters' ? 'زي كلمة «' + esc(l.word) + '»' : 'شوفه كويس، وبعدين نجرب'}</div>
         ${bigArt(id, l)}
         <div style="display:grid;gap:10px;margin-top:auto;padding-top:14px">
@@ -180,7 +175,7 @@
       const q = qs[qi];
       view().innerHTML = `<div class="play">${head()}<div class="play-body">
         <div class="prompt">${esc(q.prompt)}</div>
-        <div class="helper">${esc(l.title)}</div>
+        <div class="helper">${titleHtml(l.title)}</div>
         ${q.countRow ? `<div class="count-row">${q.countRow}</div>` : ''}
         <div class="options ${q.options.length === 3 ? 'three' : ''}" data-opts>${q.options.map((o, i) => `<button class="opt" data-i="${i}">${o.html}</button>`).join('')}</div>
         <div class="feedback" data-fb></div></div></div>`;

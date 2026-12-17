@@ -211,6 +211,15 @@
   }
   function recClear() { recSave({}); }
 
+  /* بعض المتصفحات بترسم الهمزة فوق الألف بعيدة عن الحرف فبيبان مكسور.
+     بنرسم الألف والهمزة كل واحدة لوحدها ونحط الهمزة في مكانها. */
+  const HAMZA_BASE = { 'أ': 'ا', 'إ': 'ا' };
+  function glyph(t) {
+    const base = HAMZA_BASE[t];
+    if (!base) return esc(t);
+    return `<span class="gx">${esc(base)}<i class="gm">ء</i></span>`;
+  }
+
   /* ---------- الصوت ---------- */
   /* كل اللي التطبيق بيقوله بيتشغّل من ملف mp3 مسجّل (assets/voice.js).
      صوت المتصفح ممنوع تمامًا: لو مفيش مقطع، بنسكت — لأن صوت المتصفح بينطق العربي غلط. */
@@ -277,7 +286,7 @@
     get state() { return state; }, save, child, addChild, setActive, prog, band, bandOf,
     lessonProg, lessonsDone, markLesson,
     recordRound, usedToday, addSeconds, limitSeconds, addExtra, week, plural, mins, stn, sts,
-    say, stopSay, canSpeak, voiceInfo, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
+    say, stopSay, canSpeak, voiceInfo, glyph, ar, dayKey, mmss, shuffle, pick, el, esc, toast, sparkle, awardBadge, badges,
     REC_QUESTIONS, recQ, hasRecovery, setRecovery, checkRecovery, recLocked, recFail, recClear,
     reset() { state = DEFAULT(); save(); },
     exportJSON() { return JSON.stringify(state, null, 2); },

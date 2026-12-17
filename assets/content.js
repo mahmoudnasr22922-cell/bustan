@@ -158,7 +158,8 @@
   /* ---------- مسار التعلّم: درس صغير قبل اللعب ---------- */
   /* الدرس = بطاقة تعلّم واحدة (بالصورة والصوت)، وبعدها 3 أسئلة قصيرة */
   const LESSONS = {
-    letters: LETTERS.map((x, i) => ({ id: 'L' + i, title: 'حرف ' + x.name, big: x.l, word: x.word, say: x.name + '، ' + x.word })),
+    /* عنوان الدرس بالحرف نفسه («حرف أ») مش باسمه («حرف ألف») — الاسم لسه في الصوت المسجّل */
+    letters: LETTERS.map((x, i) => ({ id: 'L' + i, title: 'حرف ' + x.l, big: x.l, word: x.word, say: x.name + '، ' + x.word })),
     numbers: Array.from({ length: 10 }, (_, i) => ({ id: 'N' + i, title: 'رقم ' + (i + 1), big: String(i + 1), n: i + 1, say: 'رقم ' + (i + 1) })),
     colors: COLORS.map((c, i) => ({ id: 'C' + i, title: 'لون ' + c.name, name: c.name, hex: c.hex, say: 'اللون ' + c.name })),
     shapes: SHAPES.map((s, i) => ({ id: 'S' + i, title: s.name, shape: s.id, name: s.name, say: s.name })),

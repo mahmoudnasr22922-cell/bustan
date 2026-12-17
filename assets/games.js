@@ -20,7 +20,7 @@
       prompt: `أي حرف تبدأ بيه كلمة «${target.word}»؟`,
       helper: 'اضغط على الحرف',
       speak: target.word,
-      options: opts.map((o) => ({ html: `<span>${o.l}</span>`, correct: o.l === target.l })),
+      options: opts.map((o) => ({ html: `<span>${Store.glyph(o.l)}</span>`, correct: o.l === target.l })),
     };
   }
 
