@@ -194,5 +194,107 @@
     memory: 'غطّوا تلات حاجات بفوطة، شيلوا واحدة، واسألوه إيه اللي ناقص.',
   };
 
-  global.CONTENT = { SKILLS, LETTERS, COLORS, SHAPES, STORIES, HOME_IDEAS, AGE_BANDS, LESSONS, SEQUENCES, SCIENCE };
+  /* ================= حكايات من القرآن والسيرة ================= */
+  const HERITAGE = [
+    {
+      id: 'h-dog', title: 'الرجل الذي سقى كلبًا', about: 'حكاية من الحديث', color: '#8A5A2B',
+      src: 'المصدر: صحيح البخاري (6009) وصحيح مسلم (2244)',
+      listen: true,
+      done: 'خلصت الحكاية. تقدر تسمعها تاني وقت ما تحب.',
+      story: [
+        { img: 'assets/stories/st-dog1.webp', audio: 'nar-dog1.mp3', line: 'راجل كان ماشي في الطريق واشتد عليه العطش.' },
+        { img: 'assets/stories/st-dog2.webp', audio: 'nar-dog2.mp3', line: 'لقى بير فنزل وشرب وطلع.' },
+        { img: 'assets/stories/st-dog3.webp', audio: 'nar-dog3.mp3', line: 'فشاف كلب بيلهث وبياكل التراب من العطش.' },
+        { img: 'assets/stories/st-dog4.webp', audio: 'nar-dog4.mp3', line: 'قال الراجل: الكلب ده وصله من العطش زي اللي وصلني. فنزل البير تاني، وملّ خُفّه ماية، وطلع ماسكه بفمه.' },
+        { img: 'assets/stories/st-dog5.webp', audio: 'nar-dog5.mp3', line: 'وسقى الكلب، فشكر الله له وغفر له.' },
+        { img: 'assets/stories/st-dog6.webp', line: 'الصحابة سألوا: يا رسول الله، وهل لنا في البهائم أجر؟ قال ﷺ: في كل كبد رطبة أجر.' },
+      ],
+    },
+    {
+      id: 'h-cave', title: 'أصحاب الغار', about: 'تلاتة حبسهم الغار', color: '#2C3A63',
+      src: 'المصدر: صحيح البخاري (2272) وصحيح مسلم (2743)',
+      listen: true,
+      done: 'خلصت الحكاية. تقدر تسمعها تاني وقت ما تحب.',
+      story: [
+        { img: 'assets/stories/st-cave1.webp', audio: 'nar-cave1.mp3', line: 'كان فيه تلاتة ناس من اللي قبلنا، باتوا في غار.' },
+        { img: 'assets/stories/st-cave2.webp', audio: 'nar-cave2.mp3', line: 'وفجأة نزلت صخرة كبيرة من الجبل وقفلت عليهم باب الغار.' },
+        { img: 'assets/stories/st-cave3.webp', audio: 'nar-cave3.mp3', line: 'قالوا لبعض: مفيش حاجة هتنجّينا غير إننا ندعو ربنا ونتوسل إليه بأحسن عمل عملناه علشانه.' },
+        { img: 'assets/stories/st-cave4.webp', audio: 'nar-cave4.mp3', line: 'الأول قال: يا رب، كان عندي أبويّا وأمي كبار في السن. حلبت لهم اللبن وفضلت واقف والكوباية في إيدي مستنيهم يصحوا لحد ما طلع الفجر. يا رب لو عملت ده علشان وجهك، فرّج عنا. فانفتحت الصخرة شوية.' },
+        { img: 'assets/stories/st-cave5.webp', audio: 'nar-cave5.mp3', line: 'التاني قال: يا رب، كنت قادر آخد حاجة غلط، فاتحرجت من ربنا وسبتها، وسبت الدهب اللي إديتهولها. يا رب لو عملت ده علشان وجهك، فرّج عنا. فانفتحت الصخرة أكتر.' },
+        { img: 'assets/stories/st-cave6.webp', audio: 'nar-cave6.mp3', line: 'التالت قال: يا رب، كنت استأجرت عمال وإديتهم أجرهم، إلا واحد سابه ومشي. فنمّيت له أجره لحد ما بقى إبل وبقر وغنم، وبعد فترة جه يطلبه فأديته كله. يا رب لو عملت ده علشان وجهك، فرّج عنا.' },
+        { img: 'assets/stories/st-cave7.webp', audio: 'nar-cave7.mp3', line: 'فانفتحت الصخرة وخرجوا يمشوا.' },
+      ],
+    },
+    {
+      id: 'h-abu', title: 'أبو بكر الصدّيق رضي الله عنه', about: 'في الغار مع النبي ﷺ', color: '#2F6F4F',
+      src: 'المصدر: صحيح البخاري (4663) وصحيح مسلم (2381)',
+      listen: true,
+      done: 'خلصت الحكاية. تقدر تسمعها تاني وقت ما تحب.',
+      story: [
+        { img: 'assets/stories/st-abu1.webp', audio: 'nar-abu1.mp3', line: 'قال أبو بكر رضي الله عنه: كنت مع النبي ﷺ في الغار، وشفت آثار المشركين.' },
+        { img: 'assets/stories/st-abu2.webp', audio: 'nar-abu2.mp3', line: 'قلت: يا رسول الله، لو واحد منهم رفع قدمه كان شافنا.' },
+        { img: 'assets/stories/st-abu3.webp', audio: 'nar-abu3.mp3', line: 'فقال النبي ﷺ: ما ظنك باثنين الله تالتهم؟' },
+      ],
+    },
+    {
+      id: 'h-yv', title: 'قصة سيدنا يونس', about: 'سيدنا يونس والحوت', color: '#1F5C74',
+      src: 'المصدر: القرآن الكريم، الصافات 139–148 والأنبياء 87–88',
+      listen: true,
+      done: 'خلصت الحكاية. تقدر تسمعها تاني وقت ما تحب.',
+      story: [
+        { img: 'assets/stories/st-yv1.webp', audio: 'nar-yv1.mp3', line: 'سيدنا يونس عليه السلام كان من الرسل، وراح للسفينة المليانة بالناس.' },
+        { img: 'assets/stories/st-yv2.webp', audio: 'nar-yv2.mp3', line: 'عملوا قرعة، وطلع سيدنا يونس من اللي خسروا القرعة.' },
+        { img: 'assets/stories/st-yv3.webp', audio: 'nar-yv3.mp3', line: 'والحوت ابتلعه، وهو مستحق اللوم.' },
+        { img: 'assets/stories/st-yv4.webp', audio: 'nar-yv4.mp3', line: 'ولو ما كانش سيدنا يونس من المسبحين، كان فضل في بطن الحوت لحد يوم البعث.' },
+        { img: 'assets/stories/st-yv5.webp', audio: 'nar-yv5.mp3', line: 'سيدنا يونس ذهب غضبان، ونادى ربه في الظلمات بالدعاء ده.' },
+        { img: 'assets/stories/st-yv6.webp', audio: 'nar-yv6.mp3', line: 'استجاب له ربنا ونجّاه من الغم. وكده ربنا بينجي المؤمنين.' },
+        { img: 'assets/stories/st-yv7.webp', audio: 'nar-yv7.mp3', line: 'رماه ربنا في مكان واسع وهو تعبان، وأنبت عليه شجرة من يقطين.' },
+        { img: 'assets/stories/st-yv8.webp', audio: 'nar-yv8.mp3', line: 'وأرسله ربنا لميّة ألف أو أكتر، فآمنوا، فمتّعهم ربنا لوقت.' },
+      ],
+    },
+    {
+      id: 'h-ay', title: 'قصة سيدنا أيوب', about: 'سيدنا أيوب والصبر', color: '#6B4A7A',
+      src: 'المصدر: القرآن الكريم، الأنبياء 83–84 وص 41–44',
+      listen: true,
+      done: 'خلصت الحكاية. تقدر تسمعها تاني وقت ما تحب.',
+      story: [
+        { img: 'assets/stories/st-ay1.webp', audio: 'nar-ay1.mp3', line: 'سيدنا أيوب عليه السلام كان عبدًا صالحًا. نزل عليه تعب ووجع شديد، وربنا بيحكي لنا إنه نادى ربه.' },
+        { img: 'assets/stories/st-ay2.webp', audio: 'nar-ay2.mp3', line: 'ومع الوجع ما اشتكاش لحد غير ربنا. قال: يا رب، أنا اتمسّني الضر، وأنت أرحم الراحمين.' },
+        { img: 'assets/stories/st-ay3.webp', audio: 'nar-ay3.mp3', line: 'ربنا استجاب له، وشال عنه الضر، وإداله أهله ومعاهم زيهم، رحمة من عنده وتذكرة للي بيعبدوا ربنا.' },
+        { img: 'assets/stories/st-ay4.webp', audio: 'nar-ay4.mp3', line: 'وربنا قاله: اضرب الأرض برجلك. فنبعث عين ميّة باردة، فيها يغتسل ويشرب.' },
+        { img: 'assets/stories/st-ay5.webp', audio: 'nar-ay5.mp3', line: 'ووهب له ربنا أهله ومعاهم زيهم، رحمة منه وتذكرة لأصحاب العقول.' },
+        { img: 'assets/stories/st-ay6.webp', audio: 'nar-ay6.mp3', line: 'وقاله: خد في إيدك حزمة عيدان واضرب بيها، ولا تحنث في يمينك. وربنا شهد له إنه صابر، ونعم العبد، وكثير الرجوع لربه.' },
+      ],
+    },
+    {
+      id: 'h-ib', title: 'قصة سيدنا إبراهيم', about: 'سيدنا إبراهيم والنار', color: '#8A3B2E',
+      src: 'المصدر: القرآن الكريم، الأنبياء 51–52 و57–58 و62–63 و68–69، والصافات 99–100 و103',
+      listen: true,
+      done: 'خلصت الحكاية. تقدر تسمعها تاني وقت ما تحب.',
+      story: [
+        { img: 'assets/stories/st-ib1.webp', audio: 'nar-ib1.mp3', line: 'سيدنا إبراهيم عليه السلام ربنا إداله الرشد من بدري، وسأل أبوه وقومه: إيه التماثيل دي اللي إنتوا قاعدين قدامها؟' },
+        { img: 'assets/stories/st-ib2.webp', audio: 'nar-ib2.mp3', line: 'وقال: وحياة ربنا لأتصرف في أصنامكم بعد ما تمشوا. فكسرها حتت، إلا الكبير بتاعهم، يمكن يرجعوا له.' },
+        { img: 'assets/stories/st-ib3.webp', audio: 'nar-ib3.mp3', line: 'لما رجعوا سألوه: إنت اللي عملت كده في آلهتنا يا إبراهيم؟ قال: لا، الكبير ده هو اللي عمل. اسألوهم لو كانوا بينطقوا.' },
+        { img: 'assets/stories/st-ib4.webp', audio: 'nar-ib4.mp3', line: 'قالوا: حرّقوه وانصروا آلهتكم. فقال ربنا للنار: كوني بردًا وسلامًا على إبراهيم.' },
+        { img: 'assets/stories/st-ib5.webp', audio: 'nar-ib5.mp3', line: 'وقال سيدنا إبراهيم: أنا رايح لربي، وهو هيهديني. وقال: يا رب، هب لي من الصالحين.' },
+        { img: 'assets/stories/st-ib6.webp', audio: 'nar-ib6.mp3', line: 'لما سلّم الاتنين لأمر ربنا، نداء ربنا: يا إبراهيم، قد صدقت الرؤيا. إحنا كده بنجازي المحسنين.' },
+      ],
+    },
+    {
+      id: 'h-no', title: 'نصر وعمر والصدق', about: 'حكاية أخلاقية عن الصدق', color: '#3F7A5E',
+      src: 'حكاية أخلاقية من تأليفنا للأطفال، مش واقعة دينية',
+      listen: true,
+      done: 'خلصت الحكاية. تقدر تسمعها تاني وقت ما تحب.',
+      story: [
+        { img: 'assets/stories/st-no1v2.webp', audio: 'nar-no1.mp3', line: 'نصر وعمر كانوا بيلعبوا بالكورة في الصالة.' },
+        { img: 'assets/stories/st-no2v2.webp', audio: 'nar-no2.mp3', line: 'الكورة خبطت الكوباية اللي على الترابيزة، والكوباية وقعت واتكسرت.' },
+        { img: 'assets/stories/st-no3v2.webp', audio: 'nar-no3.mp3', line: 'عمر خاف وقال: تعالى نخبّي الحتت ومحدش يعرف.' },
+        { img: 'assets/stories/st-no4v2.webp', audio: 'nar-no4.mp3', line: 'نصر قال: لأ يا عمر، الصدق أحسن. هنروح نقول لبابا اللي حصل.' },
+        { img: 'assets/stories/st-no5v2.webp', audio: 'nar-no5.mp3', line: 'بابا ابتسم وقال: شكرًا إنكم قلتوا الحقيقة. الكوباية تتشري، لكن الصدق أغلى.' },
+        { img: 'assets/stories/st-no6v2.webp', audio: 'nar-no6.mp3', line: 'ومن يومها نصر وعمر عارفين إن الصدق بيريّح القلب.' },
+      ],
+    },
+  ];
+
+  global.CONTENT = { SKILLS, LETTERS, COLORS, SHAPES, STORIES, HOME_IDEAS, AGE_BANDS, LESSONS, SEQUENCES, SCIENCE, HERITAGE };
 })(window);

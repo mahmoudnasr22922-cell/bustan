@@ -471,6 +471,13 @@ a{color:inherit}
 .story-cap{position:absolute;left:0;right:0;bottom:96px;padding:18px 22px 18px;z-index:6;
   color:#FFF8EC;font-family:var(--display);font-size:1.1rem;font-weight:500;line-height:1.8;
   text-shadow:0 2px 14px rgba(0,0,0,.55);direction:rtl;text-align:right}
+.story-name{font-family:var(--display);font-weight:700;font-size:.92rem;color:#FFF8EC;
+  background:rgba(8,16,12,.4);padding:6px 14px;border-radius:999px;text-shadow:0 1px 8px rgba(0,0,0,.5);
+  max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-cap .cap-src{display:block;margin-top:8px;font-family:var(--body);font-weight:600;
+  font-size:.76rem;line-height:1.65;color:#FFE7B4;opacity:.92;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.story.no-audio .story-big{opacity:0;pointer-events:none}
+.story-card.h{border:1px solid rgba(255,255,255,.22)}
 .story-big{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;
   background:rgba(255,253,248,.95);display:grid;place-items:center;z-index:4;
   box-shadow:0 16px 44px rgba(0,0,0,.4);transition:opacity .25s ease,transform .25s ease}

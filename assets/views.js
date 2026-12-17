@@ -184,7 +184,12 @@
       ${C.STORIES.map((s) => `<button class="story-card" data-story="${s.id}" style="background:linear-gradient(135deg,${s.color},${s.color}cc)">
         <b>${s.title}</b><small>${s.about} · ${ar(s.scenes.length)} صفحات</small>
         <div class="art">${A.moon()}</div></button>`).join('')}
-      <div class="note" style="margin-top:4px">كل حكاية بتخلص والنور بيوطى، ومفيش حكاية تانية بتبدأ لوحدها.</div>`;
+      <div class="note" style="margin-top:4px">كل حكاية بتخلص والنور بيوطى، ومفيش حكاية تانية بتبدأ لوحدها.</div>
+      <div class="section-title">حكايات من القرآن والسيرة <span>${ar(C.HERITAGE.length)} حكايات</span></div>
+      ${C.HERITAGE.map((s) => `<button class="story-card h" data-hstory="${s.id}" style="background:linear-gradient(135deg,${s.color},${s.color}cc)">
+        <b>${s.title}</b><small>${s.about} · ${ar(s.story.length)} مشاهد</small>
+        <div class="art">${A.moon()}</div></button>`).join('')}
+      <div class="note" style="margin-top:4px">الأنبياء والصحابة في الصور دايرة نور، من غير رسم وشوش. وتحت كل مشهد مكتوب مصدره.</div>`;
     wire();
   }
 
@@ -470,6 +475,10 @@
     view().querySelectorAll('[data-go]').forEach((b) => b.onclick = () => (location.hash = b.dataset.go));
     view().querySelectorAll('[data-skill]').forEach((b) => b.onclick = () => (location.hash = '#/play/' + b.dataset.skill));
     view().querySelectorAll('[data-story]').forEach((b) => b.onclick = () => reader(b.dataset.story));
+    view().querySelectorAll('[data-hstory]').forEach((b) => b.onclick = () => {
+      const s = C.HERITAGE.find((x) => x.id === b.dataset.hstory);
+      if (s && global.Story) global.Story.play(s); else if (s) reader(s.id);
+    });
     view().querySelectorAll('[data-cert]').forEach((b) => b.onclick = () => certificate(b.dataset.cert));
     view().querySelectorAll('[data-child]').forEach((b) => b.onclick = () => { Store.setActive(b.dataset.child); dashboard(); });
     const m = view().querySelector('[data-act="mission"]');

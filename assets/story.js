@@ -29,10 +29,11 @@
         <div class="story-scrim"></div>
         <div class="story-top">
           <button class="round-btn story-x" data-act="close" aria-label="قفل">${I('back')}</button>
+          <span class="story-name" data-name></span>
           <span class="story-count" data-count></span>
         </div>
         <button class="story-big on" data-big aria-label="شغّل"><span data-bigico>${I('play')}</span></button>
-        <div class="story-cap" data-cap></div>
+        <div class="story-cap"><span data-cap></span><small class="cap-src" data-src></small></div>
         <div class="story-progress"><i data-bar></i></div>
       </div>
       <div class="story-bar">
@@ -42,12 +43,16 @@
       </div>`;
     document.body.appendChild(node);
     document.querySelectorAll('.nav').forEach((n) => n.style.display = 'none');
+    const nameEl = node.querySelector('[data-name]');
+    if (nameEl) nameEl.textContent = ep.title || '';
+    if (!ep.film) { const fb = node.querySelector('[data-act="film"]'); if (fb) fb.style.display = 'none'; }
 
     const imgEl = node.querySelector('[data-img]');
     const vidEl = node.querySelector('[data-vid]');
     const bgEl = node.querySelector('[data-bg]');
     const swayEl = node.querySelector('[data-sway]');
     const capEl = node.querySelector('[data-cap]');
+    const srcEl = node.querySelector('[data-src]');
     const countEl = node.querySelector('[data-count]');
     const barEl = node.querySelector('[data-bar]');
     const bigBtn = node.querySelector('[data-big]');
@@ -126,21 +131,26 @@
       clearFallback();
       const s = cur();
       ci = 0;
-      setImg(ART + 'scene-' + s.id + '.webp');
+      setImg(s.img || (ART + 'scene-' + s.id + '.webp'));
       capEl.textContent = s.line;
+      const srcLine = s.src || ep.src || '';
+      srcEl.textContent = srcLine;
+      srcEl.style.display = srcLine ? 'block' : 'none';
       countEl.textContent = ar(i + 1) + ' من ' + ar(scenes.length);
       barEl.style.width = '0%';
       audio.pause();
+      const noAudio = !((clips()[0] || {}).file);
+      node.classList.toggle('no-audio', noAudio);
       loadClip();
       const n = scenes[i + 1];
-      if (n) { const im = new Image(); im.src = ART + 'scene-' + n.id + '.webp'; }
+      if (n) { const im = new Image(); im.src = n.img || (ART + 'scene-' + n.id + '.webp'); }
     }
 
     function loadClip() {
       const c = clips()[ci] || {};
       audio.pause();
-      audio.src = AUD + (c.file || '');
-      audio.load();
+      if (c.file) { audio.src = AUD + c.file; audio.load(); }
+      else { audio.removeAttribute('src'); try { audio.load(); } catch (e) {} }
       const line = c.line || cur().line;
       if (line) capEl.textContent = line;
       node.classList.toggle('is-dialog', !!c.who);
@@ -152,7 +162,9 @@
       bigBtn.classList.toggle('on', v);
       bigIco.innerHTML = v ? I('pause') : I('play');
       toggleIco.innerHTML = v ? I('pause') : I('play');
-      toggleLbl.textContent = v ? 'وقّف شوية' : (audio.currentTime > 0 ? 'كمّل' : 'شغّل الحلقة');
+      toggleLbl.textContent = v ? 'وقّف شوية'
+        : node.classList.contains('no-audio') ? 'المشهد اللي بعده'
+        : (audio.currentTime > 0 ? 'كمّل' : (ep.listen ? 'استمع للمشهد' : 'شغّل الحلقة'));
       node.classList.toggle('is-playing', v);
     }
 
@@ -168,6 +180,7 @@
 
     function armFallback() {
       clearFallback();
+      if (node.classList.contains('no-audio')) return;
       setPlaying(true);
       const s = cur();
       const rest = clips().slice(ci).reduce((a, c) => a + (c.dur || s.dur || 7), 0);
@@ -192,7 +205,7 @@
       node.classList.add('done');
       if (ep.badge) Store.awardBadge(ep.badge.id, ep.badge.name);
       Store.recordRound('cinema', 1, 1, 1, Math.round((Date.now() - startedAt) / 1000));
-      capEl.textContent = 'خلصت الحلقة. شارتك وصلت، وروح زّرعها في جنّتك.';
+      capEl.textContent = ep.done || 'خلصت الحلقة. شارتك وصلت، وروح زّرعها في جنّتك.';
       capEl.removeAttribute('data-who');
       toggleIco.innerHTML = I('play');
       toggleLbl.textContent = 'من الأول';
@@ -201,6 +214,7 @@
 
     function toggle() {
       if (done) return restart();
+      if (node.classList.contains('no-audio')) return advance();
       if (playing) { audio.pause(); pauseVid(); clearFallback(); setPlaying(false); return; }
       playNow();
     }
