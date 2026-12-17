@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v53';
+const CACHE = 'bustan-v54';
 const ASSETS = [
   "./assets/art/bird-wave.webp",
   "./assets/art/bird-think.webp",
@@ -392,6 +392,9 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   const dest = req.destination;
+
+  /* فيديوهات الأفلام: الشبكة مباشرة، مفيش كاش ومفيش تدخّل (تحميل عند الطلب) */
+  if (dest === 'video' || /\/assets\/films\//.test(url.pathname)) return;
 
   /* صفحات HTML: من الشبكة الأول دايمًا، والكاش بديل بس */
   if (req.mode === 'navigate' || dest === 'document') {

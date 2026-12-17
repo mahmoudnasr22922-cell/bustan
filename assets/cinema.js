@@ -3,6 +3,91 @@
   const { ar, esc, el, say } = Store;
   const A = global.ART;
 
+
+  /* ---------- أفلام الحكايات (٧٢٠p، تحميل عند الطلب) ---------- */
+  const FILMS = [
+    { id: 'h-cave', title: 'أصحاب الغار', about: 'تلاتة حبسهم الغار', dur: '٢:٣٤', src: 'صحيح البخاري (٢٢٧٢) وصحيح مسلم (٢٧٤٣)' },
+    { id: 'h-dog', title: 'الرجل الذي سقى كلبًا', about: 'حكاية من الحديث', dur: '٢:٠٠', src: 'صحيح البخاري (٦٠٠٩) وصحيح مسلم (٢٢٤٤)' },
+    { id: 'h-yv', title: 'قصة سيدنا يونس', about: 'سيدنا يونس والحوت', dur: '٢:٠٥', src: 'القرآن الكريم، الصافات ١٣٩–١٤٨ والأنبياء ٨٧–٨٨' },
+    { id: 'h-abu', title: 'أبو بكر الصدّيق رضي الله عنه', about: 'في الغار مع النبي ﷺ', dur: '٢:٠٠', src: 'صحيح البخاري (٤٦٦٣) وصحيح مسلم (٢٣٨١)' },
+    { id: 'h-ay', title: 'قصة سيدنا أيوب', about: 'سيدنا أيوب والصبر', dur: '٢:٠٣', src: 'القرآن الكريم، الأنبياء ٨٣–٨٤ وص ٤١–٤٤' },
+    { id: 'h-ib', title: 'قصة سيدنا إبراهيم', about: 'سيدنا إبراهيم والنار', dur: '٢:٠١', src: 'القرآن الكريم، الأنبياء ٥١–٥٢ و٥٧–٥٨ و٦٢–٦٣ و٦٨–٦٩، والصافات ٩٩–١٠٠ و١٠٣' },
+    { id: 'h-no', title: 'نصر وعمر والصدق', about: 'حكاية أخلاقية عن الصدق', dur: '٢:٠٠', src: 'حكاية أخلاقية من تأليفنا للأطفال، مش واقعة دينية' }
+  ];
+  const FILM_CSS = `
+    .films-wrap{margin:2px 0 16px}
+    .films-head{display:flex;flex-direction:column;gap:3px;padding:0 16px 9px}
+    .films-head b{font-size:19px;color:#3A2E22}
+    .films-head small{font-size:12.5px;color:#8A7A66}
+    .films-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .films-rail::-webkit-scrollbar{display:none}
+    .film-card{flex:0 0 172px;scroll-snap-align:start;background:#FFFDF7;border:1px solid #EFE3CE;border-radius:18px;overflow:hidden;padding:0;text-align:right;font:inherit;box-shadow:0 2px 10px rgba(120,95,60,.08);display:flex;flex-direction:column;cursor:pointer}
+    .film-card:active{transform:scale(.985)}
+    .film-poster{position:relative;display:block;aspect-ratio:9/16;background:#EFE3CE}
+    .film-poster img{width:100%;height:100%;object-fit:cover;display:block}
+    .film-dur{position:absolute;inset-inline-start:8px;bottom:8px;background:rgba(20,15,10,.62);color:#fff;font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px}
+    .film-play{position:absolute;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;background:rgba(255,253,247,.92);color:#7A5A2E;display:grid;place-items:center;font-size:15px;font-style:normal;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+    .film-txt{display:flex;flex-direction:column;gap:3px;padding:9px 10px 11px}
+    .film-txt b{font-size:14px;color:#3A2E22;line-height:1.25}
+    .film-txt small{font-size:11.5px;color:#8A7A66}
+    .film-src{font-size:10.5px;color:#A08C72;font-style:normal;line-height:1.3;margin-top:2px}
+    .film-player{position:fixed;inset:0;z-index:9999;background:#0E0B08;display:flex;flex-direction:column;color:#fff}
+    .film-player video{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
+    .fp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#0E0B08}
+    .fp-top b{font-size:15px;font-weight:600}
+    .fp-x{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;width:34px;height:34px;font-size:15px;cursor:pointer}
+    .fp-src{font-size:11px;color:#C9B9A2;padding:8px 14px 0;text-align:center;line-height:1.45}
+    .fp-bar{display:flex;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+    .fp-btn{flex:1;text-align:center;text-decoration:none;background:#F3E7D2;color:#4A3A26;border:0;border-radius:14px;padding:12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+    body.fp-open{overflow:hidden}
+  `;
+  function ensureFilmCss() {
+    if (document.getElementById('film-css')) return;
+    const st = document.createElement('style');
+    st.id = 'film-css'; st.textContent = FILM_CSS;
+    document.head.appendChild(st);
+  }
+  function filmSection() {
+    ensureFilmCss();
+    return `<div class="films-wrap">
+      <div class="films-head"><b>أفلام الحكايات</b><small>الحكايات السبعة كاملة، بصوت الراوي، من غير إعلانات</small></div>
+      <div class="films-rail">${FILMS.map((f) => `<button class="film-card" data-film="${f.id}">
+        <span class="film-poster"><img src="assets/films/poster-${f.id}.jpg" alt="" loading="lazy" decoding="async"><i class="film-dur">${f.dur}</i><i class="film-play">▶</i></span>
+        <span class="film-txt"><b>${esc(f.title)}</b><small>${esc(f.about)}</small><i class="film-src">${esc(f.src)}</i></span>
+      </button>`).join('')}</div>
+    </div>`;
+  }
+  function openFilm(id) {
+    const f = FILMS.find((x) => x.id === id);
+    if (!f) return;
+    ensureFilmCss();
+    document.querySelectorAll('.film-player').forEach((n) => n.remove());
+    const file = `assets/films/film-${f.id}-720.mp4`;
+    const node = el(`<div class="film-player">
+      <div class="fp-top"><b>${esc(f.title)}</b><button class="fp-x" data-act="close" aria-label="اقفل">✕</button></div>
+      <video src="${file}" poster="assets/films/poster-${f.id}.jpg" playsinline controls autoplay preload="metadata"></video>
+      <div class="fp-src">${esc(f.src)}</div>
+      <div class="fp-bar">
+        <a class="fp-btn" href="${file}" download="بستان - ${esc(f.title)}.mp4">نزّل للموبايل</a>
+        <button class="fp-btn" data-act="share">شارك</button>
+      </div>
+    </div>`);
+    document.body.appendChild(node);
+    document.body.classList.add('fp-open');
+    const v = node.querySelector('video');
+    const close = () => { try { v.pause(); } catch (e) {} node.remove(); document.body.classList.remove('fp-open'); };
+    node.querySelector('[data-act="close"]').onclick = close;
+    node.querySelector('[data-act="share"]').onclick = async () => {
+      const url = location.origin + location.pathname + '#/cinema';
+      const data = { title: 'بستان — ' + f.title, text: f.title + ' — حكاية من بستان', url };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else { await navigator.clipboard.writeText(url); say('اتنسخ اللينك'); }
+      } catch (e) {}
+    };
+    return node;
+  }
+
   /* ---------- مشاهد الحلقة (SVG من عندنا، مفيش صور خارجية) ---------- */
   const W = 380, H = 460;
   const ART_DIR = 'assets/art/';
@@ -228,11 +313,13 @@
     view().innerHTML = `
       <div class="topbar cinema-top"><div class="hello">مسلسل بستان<small>حلقة قصيرة كل يوم: سؤال، وتخمين، وتجربة في البيت</small></div>
         <div class="avatar-bird">${A.birdImg('wave')}</div></div>
+      ${filmSection()}
       <div class="shelf">
         ${live.map((e, i) => card(e, i)).join('')}
         ${soon(live.length)}${soon(live.length + 1)}
       </div>
       <div class="note" style="margin-top:12px">كل حلقة بتوقف تسأل الطفل، وتخليه يدوس بنفسه، وبتخلص بحاجة يعملها في البيت.</div>`;
+    view().querySelectorAll('[data-film]').forEach((b) => b.onclick = () => openFilm(b.dataset.film));
     view().querySelectorAll('[data-ep]').forEach((b) => b.onclick = () => open(b.dataset.ep));
     view().querySelectorAll('.shelf-card img').forEach((img) => {
       img.onerror = () => {
@@ -390,5 +477,5 @@
     paint();
   }
 
-  global.Cinema = { EPISODES, open, list };
+  global.Cinema = { EPISODES, FILMS, open, openFilm, list };
 })(window);
