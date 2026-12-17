@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v46';
+const CACHE = 'bustan-v47';
 const ASSETS = [
   "./assets/art/bird-wave.webp",
   "./assets/art/bird-think.webp",
@@ -21,7 +21,6 @@ const ASSETS = [
   "./assets/art/icon-skill-shapes.webp",
   "./assets/art/icon-skill-patterns.webp",
   "./assets/art/icon-skill-memory.webp",
-
   "./assets/art/scene-sky-1.webp",
   "./assets/art/scene-sky-2.webp",
   "./assets/art/scene-sky-3.webp",
@@ -191,10 +190,10 @@ const ASSETS = [
   "./assets/art/fx-cloud-2.webp",
   "./assets/art/fx-rays.webp",
   "./app.html",
-  "./assets/app.css?v=2",
+  "./assets/app.css",
   "./assets/art.js",
-  "./assets/boot.js?v=2",
-  "./assets/content.js?v=4",
+  "./assets/boot.js",
+  "./assets/content.js",
   "./assets/demo.js",
   "./assets/fonts/baloo-500-ar.woff2",
   "./assets/fonts/baloo-500-lat.woff2",
@@ -215,16 +214,16 @@ const ASSETS = [
   "./assets/fonts/plex-700-ar.woff2",
   "./assets/fonts/plex-700-lat.woff2",
   "./assets/fonts/plex.css",
-  "./assets/games.js?v=5",
-  "./assets/learn.js?v=7",
+  "./assets/games.js",
+  "./assets/learn.js",
   "./assets/icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/landing.css",
-  "./assets/voice.js?v=4",
-  "./assets/store.js?v=6",
-  "./assets/views.js?v=3",
-  "./assets/cinema.js?v=2",
+  "./assets/voice.js",
+  "./assets/store.js",
+  "./assets/views.js",
+  "./assets/cinema.js",
   "./assets/story.js",
   "./assets/parents.js",
   "./index.html",
@@ -251,7 +250,7 @@ const ASSETS = [
   "./assets/audio/nar-dog4.mp3",
   "./assets/stories/st-dog5.webp",
   "./assets/audio/nar-dog5.mp3",
-  "./assets/stories/st-dogNone.webp",
+  "./assets/stories/st-dog6.webp",
   "./assets/stories/st-cave1v2.webp",
   "./assets/audio/nar-cave1.mp3",
   "./assets/stories/st-cave2.webp",
@@ -326,20 +325,94 @@ const ASSETS = [
   "./assets/audio/nar-no6.mp3",
 ];
 
+/* التحميل المسبق: على دفعات صغيرة، والفشل في ملف واحد ميفشّلش التثبيت كله */
+async function precache() {
+  const c = await caches.open(CACHE);
+  const CHUNK = 20;
+  for (let i = 0; i < ASSETS.length; i += CHUNK) {
+    const slice = ASSETS.slice(i, i + CHUNK);
+    await Promise.allSettled(slice.map(async (u) => {
+      try {
+        if (await c.match(u)) return;
+        const res = await fetch(u, { cache: 'reload' });
+        if (res && res.ok) await c.put(u, res);
+      } catch (err) { /* ملف واحد وقع مش مشكلة */ }
+    }));
+  }
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(precache().then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+/* ---------- جلب الملفات ----------
+   HTML والسكربتات والستايل: من الشبكة الأول (والكاش بديل لو النت قطع)،
+   عشان أي تعديل ينزل على طول من غير ما الجهاز يفضل على نسخة قديمة.
+   الصور والصوت والخطوط: من الكاش الأول لأنها ثابتة. */
+const NET_TIMEOUT = 3000;
+
+/* الكاش ممكن يكون متخزّن من غير ?v=N، فبندوّر بالاتنين */
+function matchAny(req) {
+  return caches.match(req).then((hit) => hit || caches.match(req.url.split('?')[0]));
+}
+
+function networkFirst(req, fallbackKey) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      matchAny(req).then((hit) => { if (hit && !settled) { settled = true; resolve(hit); } }).catch(() => {});
+    }, NET_TIMEOUT);
+    fetch(req).then((res) => {
+      clearTimeout(timer);
+      if (settled) return;
+      settled = true;
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      }
+      resolve(res);
+    }).catch(() => {
+      clearTimeout(timer);
+      if (settled) return;
+      matchAny(req).then((hit) => {
+        if (settled) return;
+        if (hit) { settled = true; resolve(hit); return; }
+        caches.match(fallbackKey).then((fb) => { settled = true; resolve(fb || Response.error()); });
+      }).catch(() => { settled = true; resolve(Response.error()); });
+    });
+  });
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  const dest = req.destination;
+
+  /* صفحات HTML: من الشبكة الأول دايمًا، والكاش بديل بس */
+  if (req.mode === 'navigate' || dest === 'document') {
+    e.respondWith(networkFirst(req, './app.html'));
+    return;
+  }
+  /* سكربت/ستايل/مانيفست: من الشبكة الأول كمان */
+  if (dest === 'script' || dest === 'style' || dest === 'manifest' || dest === 'worker') {
+    e.respondWith(networkFirst(req, req));
+    return;
+  }
+  /* صور/صوت/خطوط: من الكاش الأول */
   e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-      return res;
-    }).catch(() => caches.match('./app.html')))
+    matchAny(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => matchAny(req).then((fb) => fb || Response.error()));
+    })
   );
 });
