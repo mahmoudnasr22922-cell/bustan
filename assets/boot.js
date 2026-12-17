@@ -150,7 +150,16 @@
     window.addEventListener('hashchange', route);
     route();
     startClock();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) paintSky(); });
+    document.addEventListener('visibilitychange', () => {
+      document.documentElement.classList.toggle('is-hidden', document.hidden);
+      if (!document.hidden) paintSky();
+    });
+    /* شاشة البداية: بنشيلها بعد ما الحركة تخلص (أو بسرعة لو المستخدم طالب حركة أقل) */
+    const sp = document.getElementById('splash');
+    if (sp) {
+      const less = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => { if (sp && sp.parentNode) sp.remove(); }, less ? 450 : 1700);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
