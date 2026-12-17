@@ -207,7 +207,7 @@
         { img: 'assets/stories/st-dog3.webp', audio: 'nar-dog3.mp3', line: 'فشاف كلب بيلهث وبياكل التراب من العطش.' },
         { img: 'assets/stories/st-dog4.webp', audio: 'nar-dog4.mp3', line: 'قال الراجل: الكلب ده وصله من العطش زي اللي وصلني. فنزل البير تاني، وملّ خُفّه ماية، وطلع ماسكه بفمه.' },
         { img: 'assets/stories/st-dog5.webp', audio: 'nar-dog5.mp3', line: 'وسقى الكلب، فشكر الله له وغفر له.' },
-        { img: 'assets/stories/st-dog6.webp', line: 'الصحابة سألوا: يا رسول الله، وهل لنا في البهائم أجر؟ قال ﷺ: في كل كبد رطبة أجر.' },
+        { img: 'assets/stories/st-dog6.webp', audio: 'nar-dog6.mp3', line: 'الصحابة سألوا: يا رسول الله، وهل لنا في البهائم أجر؟ قال ﷺ: في كل كبد رطبة أجر.' },
       ],
     },
     {

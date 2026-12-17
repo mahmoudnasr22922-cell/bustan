@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v52';
+const CACHE = 'bustan-v53';
 const ASSETS = [
   "./assets/art/bird-wave.webp",
   "./assets/art/bird-think.webp",
@@ -250,6 +250,7 @@ const ASSETS = [
   "./assets/audio/nar-dog4.mp3",
   "./assets/stories/st-dog5.webp",
   "./assets/audio/nar-dog5.mp3",
+  "./assets/audio/nar-dog6.mp3",
   "./assets/stories/st-dog6.webp",
   "./assets/stories/st-cave1v2.webp",
   "./assets/audio/nar-cave1.mp3",
