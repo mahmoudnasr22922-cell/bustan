@@ -21,7 +21,7 @@
   /* ---------- رسم الدرس ---------- */
   function bigArt(skillId, l) {
     if (skillId === 'letters') {
-      return `<div class="lesson-big"><span class="ch">${glyph(l.big)}</span><span class="wd">${esc(l.word)}</span></div>`;
+      return `<div class="lesson-big"><span class="ch">${glyph(l.big)}</span><span class="wd">${esc(l.word)}${l.w2 ? ' · ' + esc(l.w2) : ''}</span></div>`;
     }
     if (skillId === 'numbers') {
       const dots = Array.from({ length: l.n }, (_, i) => `<span class="dot-flower">${A.flower(['#E4713C', '#8B5FB0', '#C2456B', '#2F6FBF', '#3E9B4F'][i % 5])}</span>`).join('');

@@ -1,4 +1,4 @@
-const CACHE = 'bustan-v36';
+const CACHE = 'bustan-v37';
 const ASSETS = [
   "./assets/art/bird-wave.webp",
   "./assets/art/bird-think.webp",
@@ -166,7 +166,7 @@ const ASSETS = [
   "./assets/app.css?v=2",
   "./assets/art.js",
   "./assets/boot.js?v=2",
-  "./assets/content.js?v=3",
+  "./assets/content.js?v=4",
   "./assets/demo.js",
   "./assets/fonts/baloo-500-ar.woff2",
   "./assets/fonts/baloo-500-lat.woff2",
@@ -188,7 +188,7 @@ const ASSETS = [
   "./assets/fonts/plex-700-lat.woff2",
   "./assets/fonts/plex.css",
   "./assets/games.js?v=5",
-  "./assets/learn.js?v=5",
+  "./assets/learn.js?v=6",
   "./assets/icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",

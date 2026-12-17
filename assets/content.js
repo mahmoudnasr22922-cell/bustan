@@ -18,20 +18,20 @@
   ];
 
   const LETTERS = [
-    { l: 'أ', name: 'ألف', word: 'أسد' }, { l: 'ب', name: 'باء', word: 'بطة' },
-    { l: 'ت', name: 'تاء', word: 'تفاحة' }, { l: 'ث', name: 'ثاء', word: 'ثعلب' },
-    { l: 'ج', name: 'جيم', word: 'جمل' }, { l: 'ح', name: 'حاء', word: 'حصان' },
-    { l: 'خ', name: 'خاء', word: 'خروف' }, { l: 'د', name: 'دال', word: 'ديك' },
-    { l: 'ذ', name: 'ذال', word: 'ذيل' }, { l: 'ر', name: 'راء', word: 'ريشة' },
-    { l: 'ز', name: 'زاي', word: 'زرافة' }, { l: 'س', name: 'سين', word: 'سمكة' },
-    { l: 'ش', name: 'شين', word: 'شمس' }, { l: 'ص', name: 'صاد', word: 'صقر' },
-    { l: 'ض', name: 'ضاد', word: 'ضفدع' }, { l: 'ط', name: 'طاء', word: 'طاووس' },
-    { l: 'ظ', name: 'ظاء', word: 'ظرف' }, { l: 'ع', name: 'عين', word: 'عصفور' },
-    { l: 'غ', name: 'غين', word: 'غزال' }, { l: 'ف', name: 'فاء', word: 'فيل' },
-    { l: 'ق', name: 'قاف', word: 'قمر' }, { l: 'ك', name: 'كاف', word: 'كتاب' },
-    { l: 'ل', name: 'لام', word: 'ليمون' }, { l: 'م', name: 'ميم', word: 'موز' },
-    { l: 'ن', name: 'نون', word: 'نحلة' }, { l: 'ه', name: 'هاء', word: 'هلال' },
-    { l: 'و', name: 'واو', word: 'وردة' }, { l: 'ي', name: 'ياء', word: 'يد' },
+    { l: 'أ', name: 'ألف', word: 'أسد', w2: 'أرنب' }, { l: 'ب', name: 'باء', word: 'بطة', w2: 'بصل' },
+    { l: 'ت', name: 'تاء', word: 'تفاحة', w2: 'تمساح' }, { l: 'ث', name: 'ثاء', word: 'ثعلب', w2: 'ثوم' },
+    { l: 'ج', name: 'جيم', word: 'جمل', w2: 'جزر' }, { l: 'ح', name: 'حاء', word: 'حصان', w2: 'حوت' },
+    { l: 'خ', name: 'خاء', word: 'خروف', w2: 'خيار' }, { l: 'د', name: 'دال', word: 'ديك', w2: 'دب' },
+    { l: 'ذ', name: 'ذال', word: 'ذيل', w2: 'ذرة' }, { l: 'ر', name: 'راء', word: 'ريشة', w2: 'رمان' },
+    { l: 'ز', name: 'زاي', word: 'زرافة', w2: 'زيتون' }, { l: 'س', name: 'سين', word: 'سمكة', w2: 'سحابة' },
+    { l: 'ش', name: 'شين', word: 'شمس', w2: 'شجرة' }, { l: 'ص', name: 'صاد', word: 'صقر', w2: 'صابون' },
+    { l: 'ض', name: 'ضاد', word: 'ضفدع', w2: 'ضرس' }, { l: 'ط', name: 'طاء', word: 'طاووس', w2: 'طماطم' },
+    { l: 'ظ', name: 'ظاء', word: 'ظرف', w2: 'ظل' }, { l: 'ع', name: 'عين', word: 'عصفور', w2: 'عنب' },
+    { l: 'غ', name: 'غين', word: 'غزال', w2: 'غيمة' }, { l: 'ف', name: 'فاء', word: 'فيل', w2: 'فراولة' },
+    { l: 'ق', name: 'قاف', word: 'قمر', w2: 'قلم' }, { l: 'ك', name: 'كاف', word: 'كتاب', w2: 'كوب' },
+    { l: 'ل', name: 'لام', word: 'ليمون', w2: 'لبن' }, { l: 'م', name: 'ميم', word: 'موز', w2: 'مفتاح' },
+    { l: 'ن', name: 'نون', word: 'نحلة', w2: 'نجمة' }, { l: 'ه', name: 'هاء', word: 'هلال', w2: 'هدهد' },
+    { l: 'و', name: 'واو', word: 'وردة', w2: 'ولد' }, { l: 'ي', name: 'ياء', word: 'يد', w2: 'يمامة' },
   ];
 
   const COLORS = [
@@ -159,7 +159,7 @@
   /* الدرس = بطاقة تعلّم واحدة (بالصورة والصوت)، وبعدها 3 أسئلة قصيرة */
   const LESSONS = {
     /* عنوان الدرس بالحرف نفسه («حرف أ») مش باسمه («حرف ألف») — الاسم لسه في الصوت المسجّل */
-    letters: LETTERS.map((x, i) => ({ id: 'L' + i, title: 'حرف ' + x.l, big: x.l, word: x.word, say: x.name + '، ' + x.word })),
+    letters: LETTERS.map((x, i) => ({ id: 'L' + i, title: 'حرف ' + x.l, big: x.l, word: x.word, w2: x.w2, say: x.name + '، ' + x.word })),
     numbers: Array.from({ length: 10 }, (_, i) => ({ id: 'N' + i, title: 'رقم ' + (i + 1), big: String(i + 1), n: i + 1, say: 'رقم ' + (i + 1) })),
     colors: COLORS.map((c, i) => ({ id: 'C' + i, title: 'لون ' + c.name, name: c.name, hex: c.hex, say: 'اللون ' + c.name })),
     shapes: SHAPES.map((s, i) => ({ id: 'S' + i, title: s.name, shape: s.id, name: s.name, say: s.name })),
