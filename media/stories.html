@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1A24">
+<title>حكايات بستان — فيديو</title>
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  html,body{margin:0;background:linear-gradient(180deg,#14303F 0%,#0E1A24 100%);min-height:100%}
+  body{font-family:var(--body);color:#FFFDF6;-webkit-font-smoothing:antialiased;padding:26px 16px 60px}
+  .head{max-width:960px;margin:0 auto 22px;text-align:center}
+  .head h1{font-family:var(--display);font-weight:700;font-size:1.9rem;margin:0 0 8px;color:#FFF7EC}
+  .head p{margin:0;font-family:var(--display);font-weight:600;font-size:1rem;color:#B9D3C9}
+  .grid{max-width:960px;margin:0 auto;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .item{background:rgba(255,253,248,.06);border:1px solid rgba(255,253,248,.14);border-radius:22px;overflow:hidden}
+  .item video{display:block;width:100%;aspect-ratio:736/1056;background:#0B141B;object-fit:cover}
+  .item .meta{padding:12px 14px 14px}
+  .item h2{font-family:var(--display);font-weight:700;font-size:1.05rem;margin:0 0 4px;color:#FFF7EC}
+  .item .sub{font-family:var(--display);font-weight:500;font-size:.85rem;color:#A8C4BA;margin:0}
+  .item .len{font-family:var(--display);font-weight:600;font-size:.8rem;color:#F5B93B;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>حكايات بستان — فيديو</h1>
+  <p>كل حكاية فيلم كامل بصوتها</p>
+</div>
+<div class="grid" id="grid"></div>
+<script>
+  var FILMS = [
+    { id:'h-dog',   title:'الرجل الذي سقى كلبًا', about:'حكاية من الحديث', len:'٥٧ ثانية' },
+    { id:'h-cave',  title:'أصحاب الغار',          about:'تلاتة حبسهم الغار', len:'١:٤٢' },
+    { id:'h-abu',   title:'أبو بكر الصدّيق',      about:'في الغار مع النبي ﷺ', len:'٣٢ ثانية' },
+    { id:'h-yv',    title:'قصة سيدنا يونس',       about:'سيدنا يونس والحوت', len:'١:١٢' },
+    { id:'h-ay',    title:'قصة سيدنا أيوب',       about:'سيدنا أيوب والصبر', len:'١:١٧' },
+    { id:'h-ib',    title:'قصة سيدنا إبراهيم',    about:'سيدنا إبراهيم والنار', len:'١:١٩' },
+    { id:'h-no',    title:'نصر وعمر والصدق',      about:'حكاية أخلاقية عن الصدق', len:'٥٢ ثانية' },
+    { id:'moon',    title:'القمر اللي بيسأل',     about:'حكاية عن السؤال قبل النوم', len:'٥٢ ثانية' },
+    { id:'ant',     title:'النملة اللي خافت من المطر', about:'حكاية عن المشاركة', len:'٤٩ ثانية' },
+    { id:'bird',    title:'زقزوق وأول صوت في الصبح', about:'حكاية عن الصبح', len:'٤٨ ثانية' },
+    { id:'thread',  title:'تيتا والخيط الأبيض',   about:'حكاية عن الصبر', len:'٥٠ ثانية' },
+    { id:'cat',     title:'مشمش والضلمة',         about:'حكاية عن الشجاعة', len:'٥٠ ثانية' },
+    { id:'lulu',    title:'نجمة اسمها لولو',      about:'حكاية عن إنك صغير ومش ضعيف', len:'٤٦ ثانية' },
+    { id:'button',  title:'الزرار اللي وقع',      about:'حكاية عن المساعدة', len:'٤٤ ثانية' }
+  ];
+  var grid = document.getElementById('grid');
+  FILMS.forEach(function(f){
+    var d = document.createElement('div');
+    d.className = 'item';
+    d.id = f.id;
+    d.innerHTML = '<video controls playsinline preload="metadata" src="stories/' + f.id + '.mp4"></video>' +
+      '<div class="meta"><h2>' + f.title + '</h2><p class="sub">' + f.about + '</p>' +
+      '<p class="len">مدة الفيلم: ' + f.len + '</p></div>';
+    grid.appendChild(d);
+  });
+  if (location.hash) {
+    var t = document.getElementById(location.hash.slice(1));
+    if (t) setTimeout(function(){ t.scrollIntoView({ block: 'center' }); var v = t.querySelector('video'); if (v) v.play().catch(function(){}); }, 400);
+  }
+</script>
+</body>
+</html>
