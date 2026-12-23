@@ -180,13 +180,17 @@
   /* زقزوق: دوسة على الكارت (الصورة والفقاعة) بتشغّل نفس الجملة اللي مكتوبة، ومن غير أي تنقّل */
   function sayTip(btn) {
     if (!Store.state.settings.sound) { Store.toast('الصوت مقفول من «بابا وماما»'); return; }
-    Store.say(tipOfDay());
+    const line = tipOfDay();
+    Store.say(line);
     btn.classList.add('is-playing');
     const t0 = Date.now();
+    let tries = 1;
     clearInterval(btn._zq);
     btn._zq = setInterval(() => {
       const v = Store.voiceInfo(), age = Date.now() - t0;
-      if (age > 20000 || (!v.playing && age > 700)) { btn.classList.remove('is-playing'); clearInterval(btn._zq); }
+      /* أول دوسة بعد فتح التطبيق: المتصفح ساعات بيرفض التشغيل لحد ما يفكّ الصوت، فبنحاول مرة كمان */
+      if (!v.playing && tries < 2 && age > 320 && age < 1300) { tries++; Store.say(line); return; }
+      if (age > 20000 || (!v.playing && age > 1600)) { btn.classList.remove('is-playing'); clearInterval(btn._zq); }
     }, 180);
   }
 
