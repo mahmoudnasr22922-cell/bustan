@@ -82,10 +82,10 @@
         <b>${mins(w.minutes)}</b> لعب في آخر 7 أيام، و<b>${stn(w.stations)}</b> خلّصها ${esc(c.name)}.
       </div>
 
-      <div class="card pad" style="margin-top:12px;display:flex;gap:12px;align-items:center">
-        <div style="width:52px;height:52px;flex:0 0 auto">${A.birdImg('think')}</div>
-        <p style="font-size:.88rem;color:var(--muted);line-height:1.55"><b style="font-family:var(--display);color:var(--ink)">زقزوق بيقول:</b> ${esc(tipOfDay())}</p>
-      </div>`;
+      <button type="button" class="card pad zq" data-act="zq" ontouchstart="" aria-label="زقزوق بيقول: ${esc(tipOfDay())} — دوس تسمعها">
+        <span class="zq-bird" aria-hidden="true">${A.birdImg('think')}</span>
+        <span class="zq-txt"><b>زقزوق بيقول:</b> ${esc(tipOfDay())}</span>
+      </button>`;
     wire();
   }
 
@@ -176,6 +176,19 @@
     'العدّ في المطبخ والشغل في البيت بيعمل أكتر من أي تطبيق.',
   ];
   function tipOfDay() { return TIPS[new Date().getDate() % TIPS.length]; }
+
+  /* زقزوق: دوسة على الكارت (الصورة والفقاعة) بتشغّل نفس الجملة اللي مكتوبة، ومن غير أي تنقّل */
+  function sayTip(btn) {
+    if (!Store.state.settings.sound) { Store.toast('الصوت مقفول من «بابا وماما»'); return; }
+    Store.say(tipOfDay());
+    btn.classList.add('is-playing');
+    const t0 = Date.now();
+    clearInterval(btn._zq);
+    btn._zq = setInterval(() => {
+      const v = Store.voiceInfo(), age = Date.now() - t0;
+      if (age > 20000 || (!v.playing && age > 700)) { btn.classList.remove('is-playing'); clearInterval(btn._zq); }
+    }, 180);
+  }
 
   /* ================= الحكايات ================= */
   function stories() {
@@ -483,6 +496,8 @@
     view().querySelectorAll('[data-child]').forEach((b) => b.onclick = () => { Store.setActive(b.dataset.child); dashboard(); });
     const m = view().querySelector('[data-act="mission"]');
     if (m) m.onclick = () => { const n = nextMission(); location.hash = n.href; };
+    const zq = view().querySelector('[data-act="zq"]');
+    if (zq) zq.onclick = () => sayTip(zq);
     const acts = {
       'add-child': () => { const n = prompt('اسم الطفل؟'); if (n) { Store.addChild(n.trim(), 4); dashboard(); } },
       extra: () => { Store.addExtra(5); Store.toast('اتضاف 5 دقايق للنهاردة'); dashboard(); },

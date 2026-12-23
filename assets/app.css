@@ -638,3 +638,20 @@ a{color:inherit}
   .splash-bird{animation:none}
   .topbar .avatar-bird{animation:none}
 }
+
+/* ===== زقزوق في شاشة البيت: الكارت كله زرار، وبيعمل صوت الجملة اللي مكتوبة ===== */
+.zq{display:flex;gap:12px;align-items:center;width:100%;text-align:right;font:inherit;color:inherit;
+  cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.zq-bird{display:block;width:52px;height:52px;flex:0 0 auto}
+.zq-txt{display:block;font-size:.88rem;color:var(--muted);line-height:1.55}
+.zq-txt b{font-family:var(--display);color:var(--ink)}
+.zq:active{transform:scale(.975);background:#FFF3E0;box-shadow:inset 0 2px 8px rgba(32,50,43,.10)}
+.zq:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.zq.is-playing{background:#FFF3E0}
+.zq.is-playing .zq-bird{animation:zqPulse .85s ease-in-out infinite}
+@keyframes zqPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.1) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){
+  .zq{transition:none}
+  .zq:active{transform:none}
+  .zq.is-playing .zq-bird{animation:none}
+}
