@@ -491,7 +491,11 @@
   function wire() {
     view().querySelectorAll('[data-go]').forEach((b) => b.onclick = () => (location.hash = b.dataset.go));
     view().querySelectorAll('[data-skill]').forEach((b) => b.onclick = () => (location.hash = '#/play/' + b.dataset.skill));
-    view().querySelectorAll('[data-story]').forEach((b) => b.onclick = () => reader(b.dataset.story));
+    view().querySelectorAll('[data-story]').forEach((b) => b.onclick = () => {
+      const s = C.STORIES.find((x) => x.id === b.dataset.story);
+      if (s && global.Story) global.Story.play(Object.assign({}, s, { story: s.scenes, listen: true, done: 'خلصت الحكاية. تصبح على خير.' }));
+      else if (s) reader(s.id);
+    });
     view().querySelectorAll('[data-hstory]').forEach((b) => b.onclick = () => {
       const s = C.HERITAGE.find((x) => x.id === b.dataset.hstory);
       if (s && global.Story) global.Story.play(s); else if (s) reader(s.id);
