@@ -235,6 +235,17 @@
       toggleLbl.textContent = 'شغّل الحلقة';
     }
 
+    /* رجوع بالسحب/زرار الرجوع: كل طبقة (الفيلم ثم الحكاية) بتتقفل لوحدها */
+    let histOpen = 0, filmShut = null;
+    function histPush() { histOpen += 1; try { history.pushState({ bst: histOpen }, ''); } catch (e) {} }
+    function onPop() {
+      if (histOpen <= 0) return;
+      histOpen -= 1;
+      if (filmShut) { const f = filmShut; filmShut = null; f(); return; }
+      if (histOpen === 0) close(true);
+    }
+    window.addEventListener('popstate', onPop);
+
     function openFilm() {
       if (!ep.film) return;
       audio.pause(); pauseVid(); clearFallback(); setPlaying(false);
@@ -247,11 +258,17 @@
       const v = w.querySelector('video');
       const p = v.play(); if (p && p.catch) p.catch(() => {});
       const shut = () => { try { v.pause(); } catch (e) {} w.remove(); resumeVid(); };
-      w.querySelector('.film-x').onclick = (e) => { e.stopPropagation(); shut(); };
-      w.addEventListener('click', (e) => { if (e.target === w) shut(); });
+      filmShut = () => { shut(); };
+      histPush();
+      w.querySelector('.film-x').onclick = (e) => { e.stopPropagation(); filmShut = null; shut(); if (histOpen > 0) { histOpen -= 1; try { history.back(); } catch (err) {} } };
+      w.addEventListener('click', (e) => { if (e.target === w) { filmShut = null; shut(); if (histOpen > 0) { histOpen -= 1; try { history.back(); } catch (err) {} } } });
     }
 
-    function close() {
+    function close(fromPop) {
+      window.removeEventListener('popstate', onPop);
+      filmShut = null;
+      if (!fromPop && histOpen > 0) { histOpen -= 1; try { history.back(); } catch (e) {} }
+      histOpen = 0;
       stopVid();
       clearFallback();
       try { audio.pause(); } catch (e) {}
@@ -273,6 +290,7 @@
     live = { close };
     paint();
     setPlaying(false);
+    histPush();
   }
 
   global.Story = { play };
